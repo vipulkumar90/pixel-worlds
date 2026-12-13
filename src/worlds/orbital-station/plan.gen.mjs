@@ -88,14 +88,14 @@ S({ id: 'guideCyan', plane: 'play', box: Pl.b(0, 318, 1280, 3), tone: 0x44e8ff, 
 S({ id: 'guideAmber', plane: 'play', box: Pl.b(0, 270, 1280, 2), tone: 0xffb040, form: 'flat', role: 'light', emis: 90 });
 // ---- fore (three tones, relief, broken edges) ----
 const F = mk('fore');
-S({ id: 'foreRail', plane: 'fore', box: F.b(0, 342, 1408, 18), tone: 0x151a26, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
-S({ id: 'foreRailTop', plane: 'fore', box: F.b(0, 342, 1408, 4), tone: 0x3a465c, form: 'relief', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.03 } });
+S({ id: 'foreRail', plane: 'fore', box: F.b(0, 330, 1408, 30), tone: 0x151a26, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
+S({ id: 'foreRailTop', plane: 'fore', box: F.b(0, 330, 1408, 5), tone: 0x3a465c, form: 'relief', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.03 } });
 for (let i = 0; i < 6; i++) {
-  S({ id: 'post' + i, plane: 'fore', box: F.b(90 + i * 240, 312, 10, 48), tone: 0x151a26, form: { kind: 'round', of: 'cylinder' }, group: 'posts', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.04 } });
-  S({ id: 'postCap' + i, plane: 'fore', box: F.b(87 + i * 240 + (i % 2), 310, 16, 6), tone: 0x2a3446, form: 'relief', group: 'caps', cast: 'none' });
+  S({ id: 'post' + i, plane: 'fore', box: F.b(90 + i * 240, 280, 14, 80), tone: 0x151a26, form: { kind: 'round', of: 'cylinder' }, group: 'posts', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.04 } });
+  S({ id: 'postCap' + i, plane: 'fore', box: F.b(86 + i * 240 + (i % 2), 276, 22, 8), tone: 0x2a3446, form: 'relief', group: 'caps', cast: 'none' });
 }
-S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 11), tone: 0x10141f, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
-S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 11, 1408, 5), tone: 0x2a3446, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
+S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x10141f, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
+S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x2a3446, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
   ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffb040, 0.35], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
@@ -115,7 +115,7 @@ const brief = {
     { name: 'sky', depth: 1, parallax: PAR.sky, value: [3, 14] },
   ],
   shapes,
-  light: { key: { azimuth: 12, elevation: 30, color: 0xe6f0ff, intensity: 1.3 }, fill: { near: 0.34, far: 0.3 }, haze: { color: 0x4a6a9a, from: 0.15, to: 0.7 }, lamps, mirrors: [{ axis: 'y', line: 262 / H, plane: 'play' }] },
+  light: { key: { azimuth: 12, elevation: 30, color: 0xe6f0ff, intensity: 1.6 }, fill: { near: 0.28, far: 0.12 }, haze: { color: 0x4a6a9a, from: 0.15, to: 0.7 }, lamps, mirrors: [{ axis: 'y', line: 262 / H, plane: 'play' }] },
   regions: [],
 };
 const plan = planFromBrief(brief, { size: [640, 360] });

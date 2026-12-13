@@ -90,8 +90,10 @@ for (const [i, x, w, y0, h] of [[0, 566, 14, 62, 54], [1, 592, 11, 72, 44]]) {
 
 // ---------------------------------------------------------------- frame plane: timbers and braces
 const beam = (id, x, y, w, h, plane = 'frame', body = 2) => add(id, plane, box(x, y, w, h), { kind: 'relief' }, mat('timber', body, { pattern: pat('boards', 6), wear: 0.4, cast: 'form' }));
-for (const [i, x0, x1, y, h] of [[0, 0, 212, 16, 14], [1, 206, 470, 15, 15], [2, 464, 702, 17, 13], [3, 696, FULL, 16, 14]]) beam('beamTop' + i, x0, y, x1 - x0, h);
-for (const [i, x0, x1, y, h] of [[0, 0, 304, 266, 12], [1, 298, 566, 267, 11], [2, 560, FULL, 266, 12]]) beam('beamMid' + i, x0, y, x1 - x0, h);
+// timber runs sag a little and step at the joints, so no edge is ruled level
+const plank = (id, x0, x1, y, h, d) => add(id, 'frame', poly([[x0, y], [x1, y + d], [x1, y + h + d], [x0, y + h]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), wear: 0.4, cast: 'form' }));
+for (const [i, x0, x1, y, h, d] of [[0, 0, 212, 16, 14, 2], [1, 206, 470, 15, 15, -3], [2, 464, 702, 17, 13, 3], [3, 696, FULL, 16, 14, -2]]) plank('beamTop' + i, x0, x1, y, h, d);
+for (const [i, x0, x1, y, h, d] of [[0, 0, 304, 266, 12, 3], [1, 298, 566, 267, 11, -3], [2, 560, FULL, 266, 12, 2]]) plank('beamMid' + i, x0, x1, y, h, d);
 for (const [i, x] of [[0, 204], [1, 462], [2, 694]]) add('plate' + i, 'frame', box(x, 15, 18, 17), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
 beam('postL', 12, 30, 16, 236);
 beam('postR', 612, 30, 16, 236);

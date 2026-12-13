@@ -32,6 +32,7 @@ const COAT = rampFrom([0x1c3448, 0x3e6a88, 0x78a8b8, 0xc4e0dc], 5);
 const TROU = rampFrom([0x0a0e1c, 0x18203a, 0x2c3a5c], 4);
 const APRON = rampFrom([0x6a5a48, 0x9a8468, 0xd0bc98, 0xf0e4c8], 5);
 const KH = 46;
+const COAT2 = rampFrom([0x6a3a30, 0xb4705a, 0xe0a088, 0xf8d4bc], 5), HAIR2 = rampFrom([0x5a3a2a, 0x8a6040, 0xc09866], 4);   // the apprentice
 const HAIR = rampFrom([0x6a4a20, 0xb08840, 0xe8c870], 4);
 const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8], PIGN = 0x6a8a84, BEAK = 0xd8a070, EYE = 0x101018;
 const BAT = [0x1a1620, 0x2c2638, 0x5a4a60];
@@ -48,7 +49,7 @@ const STEAM = [0x5a4a5e, 0x9a8494, 0xd8c4c0];
 const MISTV = { levels: 3, cell: [56, 9], grain: 0.75, edge: 0.9, wrap: 8, seed: 1 };
 const MOON = [0.38, 0.5, 1.0];
 const moonLit = mixRamps([RAMP.glow, RAMP.brick, RAMP.timber, RAMP.iron, RAMP.stone], [MOON.map((c) => c * 0.8)], { fill: [0.05, 0.06, 0.1], steps: 4 });
-registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], STEAM, CAT, ...moonLit] }));
+registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, COAT2, HAIR2, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], STEAM, CAT, ...moonLit] }));
 
 // ---- light: three envs (noon, dusk = the plan's, night); blended by the hour -------------------------------------
 const base = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.005, wobble: 0.04 }, grade: { dither: 0.005 } }));
@@ -207,6 +208,8 @@ function createMovers(baked, events) {
 const scene = (app) => {
   const keeper = { R: createBiped({ H: KH, skin: SKIN, top: COAT, legs: TROU, hair: HAIR, over: APRON, outline: 0x0c0a10, belt: true, hairLen: 0.1, head: 0.26, name: 'keeper' }) };
   const pose = keeper.R.pose;
+  const prentice = { R: createBiped({ H: KH - 4, skin: SKIN, top: COAT2, legs: TROU, hair: HAIR2, over: APRON, outline: 0x0c0a10, belt: true, hairLen: 0.05, head: 0.27, name: 'apprentice' }) };
+  const AP = { x: 1008, y: 304 };   // at the workbench, on the play layer
   const kout = { x: 110, y: 304, turn: 1, legs: 'stand' };
   let stride = 0, px0 = 110, py0 = 304;
   const hs = makeStyle({ z: 0.5, occ: 0, emis: 0, outline: null, shade: 'flat' });
@@ -394,6 +397,13 @@ const scene = (app) => {
       else { pose.hands[0] = pose.hands[1] = pose.hands[2] = pose.hands[3] = NaN; pose.bow = 0; }
       keeper.R.build();
       keeper.R.draw(r, Math.round(kout.x), Math.round(kout.y));
+      { // the apprentice files a gear at the workbench: small, steady strokes
+        const q = prentice.R.pose, tt = state.t;
+        q.legs = 'stand'; q.turn = -1; q.stride = 0; q.breath = loopSway(r.time, 8, 2); q.blink = loopBlink(r.time, 8, 3, 2);
+        q.hands[0] = 10 + 2.5 * Math.sin(tt * 4); q.hands[1] = (KH - 4) * 0.8 + 1.2 * Math.sin(tt * 8); q.hands[2] = 8 + 2.5 * Math.sin(tt * 4); q.hands[3] = (KH - 4) * 0.76; q.bow = 0.1;
+        prentice.R.build();
+        prentice.R.draw(r, AP.x, AP.y);
+      }
       M.life.draw(r.batch, 1);
       M.ps.drawInto(r.batch, r.fx, M.amb.styles);
       M.life.drawFx(r.fx);
@@ -424,7 +434,7 @@ const scene = (app) => {
       }
     },
     inspect: () => ({ warnings: [...B.warnings, ...(M ? M.life.warnings : [])], lamps: LAMPS.length, motion: B.motion.length, life: M ? { ...M.life.stats } : null }),
-    boxes: () => [{ name: 'keeper', role: 'hero', x: Math.round(kout.x) - 10, y: Math.round(kout.y) - KH - 2, w: 20, h: KH + 4 }],
+    boxes: () => [{ name: 'keeper', role: 'hero', x: Math.round(kout.x) - 10, y: Math.round(kout.y) - KH - 2, w: 20, h: KH + 4 }, { name: 'apprentice', role: 'npc', x: AP.x - 10, y: AP.y - KH - 2, w: 20, h: KH + 4 }],
   };
   return scene;
 };

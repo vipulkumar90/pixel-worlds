@@ -29,9 +29,6 @@ S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse'
   for (let i = 0; i < 22; i++) { const x = 490 + ((i * 97) % 190), y = 96 + ((i * 53) % 92); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 3 + (i % 3), 3), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
 }
 for (const [k, x, y, w, h, t] of [[4, 780, 200, 150, 40, 0x2c4a7c], [5, 900, 270, 120, 34, 0x223c68], [6, 760, 330, 170, 44, 0x2c4a7c], [7, 940, 360, 90, 30, 0x1c3258]]) S({ id: 'storm' + k, plane: 'planet', box: planet.b(x, y, w, h), kind: 'ellipse', tone: t, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud1', plane: 'planet', outline: planet.o([330, 232], [450, 216], [560, 234], [510, 250], [350, 252]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud2', plane: 'planet', outline: planet.o([600, 262], [740, 244], [840, 264], [750, 282]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud3', plane: 'planet', outline: planet.o([420, 305], [560, 288], [700, 308], [560, 328]), tone: 0x90a8c8, form: { kind: 'round', of: 'sphere' }, cast: 'none' });
 // ---- truss outside the window ----
 S({ id: 'girderA', plane: 'truss', outline: truss.o([470, 150], [900, 86], [900, 104], [470, 168]), tone: 0x5b6a86, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderC', plane: 'truss', box: truss.b(480, 30, 22, 206), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });

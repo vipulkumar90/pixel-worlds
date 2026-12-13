@@ -305,10 +305,10 @@ function scene(app) {
   /** soft cloud bands on the planet: painted once with the surface primitives (blob + round form, 3 steps), moved inside the planet layer in whole px */
   function makeClouds() {
     const zl = B.stack.layers.find((l) => l.name === 'planet').z;
-    clouds = [0, 1, 2, 3].map((k) => {
-      const w = 110 + k * 14, h = 30 + (k % 2) * 8, art = createSprite(w, h, { z: zl - 0.01 });
+    clouds = [0, 1, 2, 3, 4, 5].map((k) => {
+      const w = 140 + k * 12, h = 30 + (k % 2) * 8, art = createSprite(w, h, { z: zl - 0.01 });
       paintSurface(art, shapeBlob(w / 2, h / 2, w * 0.4, h * 0.3, { amp: 0.28, lobes: 7, seed: 11 + k, flat: 0.25 }), formRound({ of: 'sphere', box: [4, 2, w - 8, h - 4], bands: 3, tilt: [0.5, -0.15] }), { ramp: CLOUDC, body: 1, occ: 0 }, { z: zl - 0.01 });
-      return { k, w, kit: life.add(createPainted({ layer: planetBuf, name: 'planet', art, x: 400, y: 120 + k * 17, plane: planeOf('planet'), mode: 'over' })), x0: k * 160, sp: 1.4 + k * 0.5 };
+      return { k, w, kit: life.add(createPainted({ layer: planetBuf, name: 'planet', art, x: 400, y: 120 + k * 17, plane: planeOf('planet'), mode: 'over' })), x0: k * 110, sp: 3 + k * 0.8 };
     });
   }
   function planetTick(r) {
@@ -316,7 +316,7 @@ function scene(app) {
     const nn = app.__night ?? 0;
     if (nn > 0.35 && clouds.length) { for (const c of clouds) c.kit.remove(); clouds = []; }
     else if (nn < 0.2 && !clouds.length && planetBuf) makeClouds();
-    for (const c of clouds) c.kit.moveTo(Math.round(300 + ((c.x0 + r.time * c.sp) % 330)), 112 + c.k * 18);
+    for (const c of clouds) c.kit.moveTo(Math.round(300 + ((c.x0 + r.time * c.sp) % 300)), 104 + c.k * 14);
     const n = app.__night ?? 0;
     if (clock.set(n)) r.updateLayerRect?.('planet', 0, clock.y0, planetBuf.w, clock.y1 - clock.y0);
     if (!citySw) {
@@ -424,7 +424,7 @@ function scene(app) {
       }
       // slow searchlights over the far planes: light that crosses them, in their own layer px
       const T = r.time;
-      r.addLight({ name: 'sweepRear', x: 210 + Math.sin(T * 0.21) * 170, y: 150, layer: 'rear', color: hexToLinear(0xbfffe0), radius: S.px(120), kind: 'point', soft: true, intensity: 0.55 });
+      r.addLight({ name: 'sweepRear', x: 210 + Math.sin(T * 0.21) * 170, y: 150, layer: 'rear', color: hexToLinear(0xbfffe0), radius: S.px(150), kind: 'point', soft: true, intensity: 0.7 });
       r.addLight({ name: 'sweepTruss', x: 470 + Math.sin(T * 0.17 + 1) * 130, y: 110, layer: 'truss', color: hexToLinear(0xdff0ff), radius: S.px(120), kind: 'point', soft: true, intensity: 0.55 });
       // the drone's lamp and the bot's headlamp
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });

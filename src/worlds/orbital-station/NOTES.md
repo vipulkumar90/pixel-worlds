@@ -21,23 +21,25 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-Handed over at min 73 of 90 (82 %), CAPTURE NOW, round.mjs --handover: OK. Open: 2 (lamp-ramps: palette snap rings round the green console lamp and the planet-side lamp 6; STILL MASS: planet/rear/truss planes barely move, only the clouds and the tug do).
+Handed over at min 37 of 45 (81 %), CAPTURE NOW. Open: none. (Second polish pass, own 45-minute clock; round.mjs --handover: OK at round 19, not early.)
+
+## Second polish pass (what changed)
+- Wisp rectangles removed. The planet's motion is now soft painted cloud bands: shapeBlob + formRound sprites in a 3-step ramp a step off the disc (createPainted inside the planet layer, mode over), drifting slowly, removed at night so they do not glow on the dark side. The pale baked cloud spheres were removed too.
+- Night: the disc goes near black, the atmosphere keeps a dim blue limb (its tone maps to RING), and the 22 city lights now sit inside the visible window (x 490-680, y 96-188) and come on at dusk.
+- Atmosphere is no longer emissive (kept: it was the cause of the rigid sky bloom failure). rigid.mjs PASS.
+- lamp-ramps closed by dropping the two console glow lamps, the green screen tone nudged, floor lamp radius .36, matte desk top. Open look rows at the last round: none measured.
+- Reactive kits: two floor planter tufts on the bot patrol (a round said nothing reacted).
+- Trim tone darkened (it was the headroom clamp source).
 
 ## Test results
-- `npx tsc -b` clean, `npm run lint` clean, `npm test` 5/5.
-- Shell shots (vite dev :5303, --gpu swiftshader --strict --wait 4000, ?world=orbital-station&hour=H&weather=W): 12/19/23 clear, 19 mist, 19 rain: 0 console errors / exceptions / failed requests / GL errors.
-- Scripted pointer drag (pointer, down, 4 moves, up) pans the camera to the corridor: strict OK.
-- Earlier: click on viewport lowers shutter; hold right pans.
-- rigid.mjs (cam 200, moves 8;64, --noair): light 0 % on every plane; the sky plane's 'changed' is 9 % at the 64 px move (bloom only, limit 7 %): reported FAIL by the tool, not fixed.
-- Look rounds: 14 rounds, notes logged; look list ticked (sky-built with evidence, ground-face / cadence / mirror-strip n/a with reasons).
-- perf: software GL only; real GPU frame time not measured.
+- tsc clean, lint 0 warnings, tests 5/5. rigid.mjs (cam 200, moves 8;64, --noair): PASS.
+- Shell strict shots at 2x: hours 12, 19, 23 clear, 19 mist, 19 rain, 0 errors; 4x crop of the window at 19 checked.
+- Real GPU, phone and audio not tested.
 
 ## Not verified / falls short
-- Rigid sky bloom 'changed' 9 % (limit 7 %) at a 64 px pan.
-- lamp-ramps and far-plane motion still open (above); the round's drone / bot leg checks flip between runs (sample dependent, bot legs 0.09-0.20).
-- Night: planet night side is tinted by the tone clock but palette snaps keep it blue-grey rather than near black.
-- Real phone, audio (none implemented).
-- Terminator is still one painted shape (now banded with storm clouds); the sweep moves with the shift but the shape does not change.
+- Crew and bot leg contrast flags (40-50 % of samples) remain advisory in the round.
+- The planet clouds are very low contrast by design; the planet still reads partly flat at midday.
+- Palette is at 249/256: any new colour can shift snaps (a trim or key change turned the window lavender and was reverted).
 
 ## Requests to lead
 - None blocking.

@@ -13,30 +13,27 @@ const rear = mk('rear'), truss = mk('truss'), planet = mk('planet');
 const shapes = [], seenTones = [];
 const dist = (a, b) => Math.hypot((a >> 16) - (b >> 16), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
 const S = (o) => { if (Number.isInteger(o.tone) && o.role !== 'light') { const m = seenTones.find((t) => dist(t, o.tone) < 40); if (m) o.tone = m; else seenTones.push(o.tone); } shapes.push(o); };
-const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x7d8ca3;
+const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x6a7890;
 // ---- sky + planet ----
 S({ id: 'space', plane: 'sky', box: [0, 0, 1, 1], tone: 0x070a1e, form: 'flat', role: 'mass' });
-S({ id: 'atmo', plane: 'planet', box: planet.b(186, 62, 908, 908), kind: 'ellipse', tone: 0x1d5a90, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, emis: 92, role: 'accent', cast: 'none' });
-S({ id: 'planet', plane: 'planet', box: planet.b(196, 76, 888, 888), kind: 'ellipse', tone: 0x2b6fa6, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
-S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 200 });
+S({ id: 'atmo', plane: 'planet', box: planet.b(158, 44, 964, 964), kind: 'ellipse', tone: 0x4a96d8, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, role: 'mass', cast: 'none' });
+S({ id: 'planet', plane: 'planet', box: planet.b(166, 52, 948, 948), kind: 'ellipse', tone: 0x1f5a92, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
+S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 120 });
 {
-  const cx = 640, cy = 520, r = 444, pts = [];
+  const cx = 640, cy = 526, r = 474, pts = [];
   for (let k = 0; k <= 24; k++) { const th = (-90 + k * 7.5) * Math.PI / 180 + Math.PI; pts.push([cx + r * Math.cos(th - Math.PI), Math.min(360, cy + r * Math.sin(th - Math.PI))]); } // left arc, top->bottom
   pts.length = 0;
   for (let k = 0; k <= 24; k++) { const t = (-90 - k * 7.5) * Math.PI / 180; pts.push([cx + r * Math.cos(t), Math.max(76, Math.min(360, cy + r * Math.sin(t)))]); } // top -> left -> bottom (t from -90 to -270)
   for (let k = 0; k <= 24; k++) { const t = (90 - k * 7.5) * Math.PI / 180; pts.push([cx + 0.5 * r * Math.cos(t) + 40, Math.max(76, Math.min(360, cy + r * Math.sin(t)))]); } // terminator, bottom -> top, bulging right
   S({ id: 'night', plane: 'planet', outline: planet.o(...pts.map(([x, y]) => [Math.max(208, Math.min(1072, x)), y])), tone: 0x14294a, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.04 }, cast: 'none', edge: { kind: 'wobble', amp: 0.006, cell: 0.03 } });
-  for (let i = 0; i < 22; i++) { const x = 330 + ((i * 97) % 300), y = 205 + ((i * 53) % 130); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 2 + (i % 3), 2), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
+  for (let i = 0; i < 22; i++) { const x = 490 + ((i * 97) % 190), y = 96 + ((i * 53) % 92); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 3 + (i % 3), 3), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
 }
 for (const [k, x, y, w, h, t] of [[4, 780, 200, 150, 40, 0x2c4a7c], [5, 900, 270, 120, 34, 0x223c68], [6, 760, 330, 170, 44, 0x2c4a7c], [7, 940, 360, 90, 30, 0x1c3258]]) S({ id: 'storm' + k, plane: 'planet', box: planet.b(x, y, w, h), kind: 'ellipse', tone: t, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud1', plane: 'planet', outline: planet.o([330, 232], [450, 216], [560, 234], [510, 250], [350, 252]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud2', plane: 'planet', outline: planet.o([600, 262], [740, 244], [840, 264], [750, 282]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud3', plane: 'planet', outline: planet.o([420, 305], [560, 288], [700, 308], [560, 328]), tone: 0x90a8c8, form: { kind: 'round', of: 'sphere' }, cast: 'none' });
 // ---- truss outside the window ----
 S({ id: 'girderA', plane: 'truss', outline: truss.o([470, 150], [900, 86], [900, 104], [470, 168]), tone: 0x5b6a86, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderC', plane: 'truss', box: truss.b(480, 30, 22, 206), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderB', plane: 'truss', box: truss.b(690, 20, 16, 220), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
-S({ id: 'solar1', plane: 'truss', outline: truss.o([790, 44], [880, 34], [880, 120], [790, 134]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
+S({ id: 'solar1', plane: 'truss', outline: truss.o([830, 44], [880, 34], [880, 96], [830, 106]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'solar2', plane: 'truss', outline: truss.o([500, 150], [680, 140], [680, 236], [500, 240]), tone: 0x24407a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'dishStrut', plane: 'truss', outline: truss.o([590, 120], [600, 120], [640, 170], [630, 172]), tone: 0x6c7a92, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x6c7a92, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
@@ -69,8 +66,8 @@ for (const [i, x] of [20, 462, 858, 948, 1176].entries()) S({ id: 'rib' + i, pla
 for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play', box: Pl.b(x, 40, 12, 192), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'mullions', cast: 'none' });
 S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x66748c, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
-S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.3, gloss: 0.6 });
-for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffc070, 'c2'], [762, 0x6dff9a, 'c3']]) {
+S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.2, gloss: 0.15 });
+for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffc070, 'c2'], [762, 0x7cffa0, 'c3']]) {
   S({ id: id + 'body', plane: 'play', box: Pl.b(x, 204, 84, 26), tone: 0x3b475c, form: 'relief', pattern: 'panels', group: 'consoles' });
   S({ id: id + 'scr', plane: 'play', box: Pl.b(x + 8, 208, 68, 14), tone: col, form: 'flat', role: 'light', emis: 105, group: 'screens' });
 }
@@ -99,11 +96,10 @@ S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form
 S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x4a5878, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
-  ...[[538, 214, 0xdff6ff, 0.3], [642, 214, 0xffe8c0, 0.25], [804, 214, 0xdfffe8, 0.3], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
-  lamp(rear.b(270, 100, 0, 0)[0], 100 / H, 'rear', 0xff5ab8, 0.5),
+  ...[[910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
   lamp(1090 / W, 104 / H, 'play', 0xffc070, 0.5),
-  lamp(planet.b(838, 126, 0, 0)[0], 126 / H, 'planet', 0xfff0d0, 0.6),
-  lamp(660 / W, 330 / H, 'play', 0x44e8ff, 0.45),
+  lamp(planet.b(838, 70, 0, 0)[0], 70 / H, 'planet', 0xfff0d0, 0.4),
+  lamp(660 / W, 330 / H, 'play', 0x44e8ff, 0.36),
 ];
 const brief = {
   size: [640, 360], scene: [1280, 360], start: [0.5, 0.6], backdrop: true,

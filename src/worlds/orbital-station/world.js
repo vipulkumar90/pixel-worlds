@@ -17,7 +17,8 @@ const SCENE_W = plan.scene[0];
 // ---- palette: the plan's tones + the ramps of everything live -------------------------------------------------
 /** a planet tone as the eclipsed side shows it: 80 % toward a deep blue-black */
 const NIGHTS = [0x04080f, 0x08111f, 0x0d1a2e];
-const eclipse = (c) => { const y = (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.6 + (c & 255) * 0.1) / 255; return NIGHTS[y < 0.3 ? 0 : y < 0.55 ? 1 : 2]; };
+const RING = 0x1c5a96;   // the atmosphere keeps a dim blue limb on the eclipsed side
+const eclipse = (c) => { if ((c & 0xfcfcfc) === (0x4a96d8 & 0xfcfcfc)) return RING; const y = (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.6 + (c & 255) * 0.1) / 255; return NIGHTS[y < 0.3 ? 0 : y < 0.55 ? 1 : 2]; };
 const RIM = 0xaee8ff, OUT = 0x0a0c11, DK_CY = 0x0c5a6a, DK_AM = 0x6a4410, DK_GR = 0x14683c, DK_PK = 0x70104a;
 const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
 const SUIT = rampFrom([0x4a1c08, 0xa8481a, 0xee7a2c, 0xffb870, 0xffe2b8], 5);
@@ -39,7 +40,7 @@ const SPARK = [0xfff0b0, 0xffb040, 0xff6a20];
 const RAIN = [0xcfe6ff, 0x8fb4e0];
 
 const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 80, paint: { shapeOf, formOf, materialOf, paintSurface } });
-registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, RIM, ...NIGHTS, 0x44e8ff, 0xffb040, 0x6dff9a],
+registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, RIM, ...NIGHTS, RING, 0x44e8ff, 0xffb040, 0x6dff9a],
   ramps: [SKIN, SUIT, TROU, HAIR, BOT, HAZ, WHEEL, TANKC, CABLE, BANNER, VINE, SHUT, STEAM, HOLO, SPARK, RAIN, CLOUDC] }));
 const DAY = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', areas: [], bloom: { halo: 0, sky: 0, intensity: 0.7, radius: 5 }, lights: { dither: 0.02 } }));
 
@@ -286,19 +287,9 @@ function scene(app) {
   /** far-plane movers drawn by hand in the far planes' own parallax (kits on a plane did not show): cloud wisps on the planet,
    *  station traffic with nav lights and the dish beacon on the truss */
   function drawFar(r) {
-    const cx = camera.x, T = r.time, pz = 0.6, tz = 0.58;
-    const stP = makeStyle({ z: pz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
+    const cx = camera.x, T = r.time, tz = 0.58;
     const stT = makeStyle({ z: tz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
     const stE = makeStyle({ z: tz - 0.004, occ: 0, emis: 140, emisGI: null, outline: null, shade: 'flat' });
-    const px = cx * 0.65;                        // planet plane: world x = layer x + cam * (1 - parallax)
-    r.batch.style(stP);
-    for (let i = 0; i < 10; i++) {
-      const w = 50 + (i * 37) % 50, sp = 3 + (i % 4) * 1.6, span = 340 - w;
-      const lx = 295 + ((i * 131 + T * sp) % span), y = 90 + ((i * 29) % 100), t = (T * 0.1 + i) % 1;
-      const x = Math.round(lx + px);
-      r.batch.rect(x + 10, y, w - 20, 5, 0x2f6fa8); r.batch.rect(x, y + 5, w, 7, 0x3f82bc); r.batch.rect(x + 14, y + 12, w - 30, 4, 0x2a639a);
-      if (t < 0) break;
-    }
     const tx = cx * 0.4;
     r.batch.style(stT);
     for (let i = 0; i < 2; i++) {

@@ -16,8 +16,8 @@ const S = (o) => { if (Number.isInteger(o.tone) && o.role !== 'light') { const m
 const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x7d8ca3;
 // ---- sky + planet ----
 S({ id: 'space', plane: 'sky', box: [0, 0, 1, 1], tone: 0x070a1e, form: 'flat', role: 'mass' });
-S({ id: 'atmo', plane: 'planet', box: planet.b(156, 38, 968, 968), kind: 'ellipse', tone: 0x1d5a90, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, role: 'mass', cast: 'none' });
-S({ id: 'planet', plane: 'planet', box: planet.b(166, 52, 948, 948), kind: 'ellipse', tone: 0x2b6fa6, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
+S({ id: 'atmo', plane: 'planet', box: planet.b(158, 44, 964, 964), kind: 'ellipse', tone: 0x4a96d8, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, role: 'mass', cast: 'none' });
+S({ id: 'planet', plane: 'planet', box: planet.b(166, 52, 948, 948), kind: 'ellipse', tone: 0x1f5a92, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
 S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 120 });
 {
   const cx = 640, cy = 526, r = 474, pts = [];
@@ -26,7 +26,7 @@ S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse'
   for (let k = 0; k <= 24; k++) { const t = (-90 - k * 7.5) * Math.PI / 180; pts.push([cx + r * Math.cos(t), Math.max(76, Math.min(360, cy + r * Math.sin(t)))]); } // top -> left -> bottom (t from -90 to -270)
   for (let k = 0; k <= 24; k++) { const t = (90 - k * 7.5) * Math.PI / 180; pts.push([cx + 0.5 * r * Math.cos(t) + 40, Math.max(76, Math.min(360, cy + r * Math.sin(t)))]); } // terminator, bottom -> top, bulging right
   S({ id: 'night', plane: 'planet', outline: planet.o(...pts.map(([x, y]) => [Math.max(208, Math.min(1072, x)), y])), tone: 0x14294a, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.04 }, cast: 'none', edge: { kind: 'wobble', amp: 0.006, cell: 0.03 } });
-  for (let i = 0; i < 22; i++) { const x = 330 + ((i * 97) % 300), y = 205 + ((i * 53) % 130); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 2 + (i % 3), 2), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
+  for (let i = 0; i < 22; i++) { const x = 490 + ((i * 97) % 190), y = 96 + ((i * 53) % 92); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 3 + (i % 3), 3), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
 }
 for (const [k, x, y, w, h, t] of [[4, 780, 200, 150, 40, 0x2c4a7c], [5, 900, 270, 120, 34, 0x223c68], [6, 760, 330, 170, 44, 0x2c4a7c], [7, 940, 360, 90, 30, 0x1c3258]]) S({ id: 'storm' + k, plane: 'planet', box: planet.b(x, y, w, h), kind: 'ellipse', tone: t, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
 S({ id: 'cloud1', plane: 'planet', outline: planet.o([330, 232], [450, 216], [560, 234], [510, 250], [350, 252]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });

@@ -44,11 +44,11 @@
    16760944,
    16772258,
    16772521,
-   6384242,
-   10332081,
-   14543092,
-   15727359,
-   15792895,
+   4412007,
+   7504796,
+   10795220,
+   14479359,
+   15268607,
    2174017,
    4016738,
    5991046,
@@ -59,11 +59,6 @@
    2375802,
    3954832,
    5665191,
-   4213339,
-   7042956,
-   10135743,
-   13491186,
-   15530495,
    9109504,
    12845080,
    16728128,
@@ -152,11 +147,11 @@
     16772521
    ],
    "r6": [
-    6384242,
-    10332081,
-    14543092,
-    15727359,
-    15792895
+    4412007,
+    7504796,
+    10795220,
+    14479359,
+    15268607
    ],
    "r7": [
     2174017,
@@ -173,76 +168,69 @@
     5665191
    ],
    "r9": [
-    4213339,
-    7042956,
-    10135743,
-    13491186,
-    15530495
-   ],
-   "r10": [
     9109504,
     12845080,
     16728128,
     16744052,
     16758184
    ],
-   "r11": [
+   "r10": [
     8847447,
     12724870,
     16734904,
     16750313,
     16761087
    ],
-   "r12": [
+   "r11": [
     18452,
     1470517,
     4168280,
     7455876,
     10678193
    ],
-   "r13": [
+   "r12": [
     3292494,
     5661559,
     8228003,
     11122638,
     14083322
    ],
-   "r14": [
+   "r13": [
     28288,
     43454,
     4516095,
     8781823,
     9633791
    ],
-   "r15": [
+   "r14": [
     8537600,
     12548352,
     16756800,
     16771207,
     16771730
    ],
-   "r16": [
+   "r15": [
     31789,
     2866018,
     7208858,
     9895866,
     10551231
    ],
-   "r17": [
+   "r16": [
     3615511,
     5786162,
     8022608,
     10259828,
     12628377
    ],
-   "r18": [
+   "r17": [
     4747898,
     8499642,
     12580095,
     13762559,
     13959167
    ],
-   "r19": [
+   "r18": [
     8978510,
     12779641,
     16727976,
@@ -1196,7 +1184,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 14543092
+   "tone": 10795220
   },
   {
    "id": "cloud2",
@@ -1236,7 +1224,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 14543092
+   "tone": 10795220
   },
   {
    "id": "cloud3",
@@ -1271,7 +1259,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 14543092
+   "tone": 10795220
   },
   {
    "id": "girderA",
@@ -1493,7 +1481,7 @@
     "of": "dome"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r6",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1505,7 +1493,7 @@
     },
     "cast": "none"
    },
-   "tone": 10135743
+   "tone": 10795220
   },
   {
    "id": "beacon",
@@ -1523,7 +1511,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r10",
+    "ramp": "r9",
     "body": 2,
     "emis": 120,
     "cast": "none"
@@ -1543,13 +1531,8 @@
     ]
    },
    "form": {
-    "kind": "plane",
-    "pitch": 62,
-    "ridged": {
-     "along": "u",
-     "period": 0.05,
-     "profile": "step"
-    }
+    "kind": "round",
+    "of": "cylinder"
    },
    "material": {
     "ramp": "r4",
@@ -1601,7 +1584,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r10",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1625,7 +1608,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1653,7 +1636,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1681,7 +1664,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1709,7 +1692,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1737,7 +1720,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1765,7 +1748,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1793,7 +1776,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1821,7 +1804,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1849,7 +1832,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1877,7 +1860,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1927,7 +1910,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r10",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -1951,7 +1934,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1979,7 +1962,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2007,7 +1990,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2035,7 +2018,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2063,7 +2046,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2091,7 +2074,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2119,7 +2102,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2147,7 +2130,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2175,7 +2158,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2203,7 +2186,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2253,7 +2236,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r10",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -2277,7 +2260,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2305,7 +2288,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2333,7 +2316,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2361,7 +2344,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2389,7 +2372,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2417,7 +2400,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2445,7 +2428,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2473,7 +2456,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2501,7 +2484,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2529,7 +2512,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r11",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -2557,7 +2540,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
@@ -2576,13 +2559,8 @@
     ]
    },
    "form": {
-    "kind": "plane",
-    "pitch": 62,
-    "ridged": {
-     "along": "u",
-     "period": 0.05,
-     "profile": "step"
-    }
+    "kind": "round",
+    "of": "cylinder"
    },
    "material": {
     "ramp": "r4",
@@ -2721,11 +2699,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
-   "tone": 10135743
+   "tone": 8228003
   },
   {
    "id": "corLight0",
@@ -3087,7 +3065,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3111,7 +3089,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3135,7 +3113,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3159,7 +3137,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3183,7 +3161,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3207,7 +3185,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
@@ -3231,7 +3209,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
@@ -3255,7 +3233,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
@@ -3279,7 +3257,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "none"
    },
@@ -3302,7 +3280,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3329,7 +3307,7 @@
     "pitch": 20
    },
    "material": {
-    "ramp": "r9",
+    "ramp": "r12",
     "body": 2,
     "light": {
      "reflect": 0.3,
@@ -3337,7 +3315,7 @@
     },
     "cast": "form"
    },
-   "tone": 10135743
+   "tone": 8228003
   },
   {
    "id": "c1body",
@@ -3382,7 +3360,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r14",
+    "ramp": "r13",
     "body": 2,
     "emis": 105,
     "cast": "none"
@@ -3433,7 +3411,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r15",
+    "ramp": "r14",
     "body": 2,
     "emis": 105,
     "cast": "none"
@@ -3484,7 +3462,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r16",
+    "ramp": "r15",
     "body": 2,
     "emis": 105,
     "cast": "none"
@@ -3508,7 +3486,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r14",
+    "ramp": "r13",
     "body": 2,
     "emis": 120,
     "cast": "none"
@@ -3531,7 +3509,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3579,7 +3557,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r17",
+    "ramp": "r16",
     "body": 2,
     "pattern": {
      "kind": "clumps",
@@ -3605,7 +3583,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r18",
+    "ramp": "r17",
     "body": 2,
     "emis": 110,
     "cast": "none"
@@ -3650,7 +3628,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r19",
+    "ramp": "r18",
     "body": 2,
     "emis": 115,
     "cast": "none"
@@ -3890,7 +3868,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r14",
+    "ramp": "r13",
     "body": 2,
     "emis": 100,
     "cast": "none"
@@ -3913,7 +3891,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r15",
+    "ramp": "r14",
     "body": 2,
     "emis": 90,
     "cast": "none"
@@ -4309,11 +4287,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r1",
+    "ramp": "r4",
     "body": 2,
     "cast": "none"
    },
-   "tone": 461342
+   "tone": 1321290
   },
   {
    "id": "foreTop2",
@@ -4337,11 +4315,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r4",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 1321290
+   "tone": 5991046
   }
  ],
  "light": {
@@ -4371,7 +4349,7 @@
    },
    {
     "plane": "play",
-    "color": 16756800,
+    "color": 16767072,
     "radius": 0.35,
     "x": 0.5015625,
     "y": 0.5944444444444444

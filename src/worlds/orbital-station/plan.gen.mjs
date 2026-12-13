@@ -28,9 +28,9 @@ S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse'
   S({ id: 'night', plane: 'planet', outline: planet.o(...pts.map(([x, y]) => [Math.max(208, Math.min(1072, x)), y])), tone: 0x14294a, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.006, cell: 0.03 } });
   for (let i = 0; i < 22; i++) { const x = 330 + ((i * 97) % 300), y = 205 + ((i * 53) % 130); S({ id: 'city' + i, plane: 'planet', box: planet.b(x, y, 2 + (i % 3), 2), tone: 0xffc070, form: 'flat', role: 'light', emis: 90, group: 'cities' }); }
 }
-S({ id: 'cloud1', plane: 'planet', outline: planet.o([330, 232], [450, 216], [560, 234], [510, 250], [350, 252]), tone: 0xdde8f4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud2', plane: 'planet', outline: planet.o([600, 262], [740, 244], [840, 264], [750, 282]), tone: 0xdde8f4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
-S({ id: 'cloud3', plane: 'planet', outline: planet.o([420, 305], [560, 288], [700, 308], [560, 328]), tone: 0xc8d8ea, form: { kind: 'round', of: 'sphere' }, cast: 'none' });
+S({ id: 'cloud1', plane: 'planet', outline: planet.o([330, 232], [450, 216], [560, 234], [510, 250], [350, 252]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
+S({ id: 'cloud2', plane: 'planet', outline: planet.o([600, 262], [740, 244], [840, 264], [750, 282]), tone: 0xa4b8d4, form: { kind: 'round', of: 'sphere' }, cast: 'none', edge: { kind: 'wobble', amp: 0.01, cell: 0.03 } });
+S({ id: 'cloud3', plane: 'planet', outline: planet.o([420, 305], [560, 288], [700, 308], [560, 328]), tone: 0x90a8c8, form: { kind: 'round', of: 'sphere' }, cast: 'none' });
 // ---- truss outside the window ----
 S({ id: 'girderA', plane: 'truss', outline: truss.o([470, 150], [900, 86], [900, 104], [470, 168]), tone: 0x5b6a86, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderC', plane: 'truss', box: truss.b(480, 30, 22, 206), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
@@ -41,7 +41,7 @@ S({ id: 'dishStrut', plane: 'truss', outline: truss.o([590, 120], [600, 120], [6
 S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x9aa8bf, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
 S({ id: 'beacon', plane: 'truss', box: truss.b(504, 164, 6, 6), tone: 0xff4040, form: 'flat', role: 'light', emis: 120 });
 // ---- rear plane: hydroponic bay (left) and corridor (right) ----
-S({ id: 'bayWall', plane: 'rear', box: rear.b(70, 52, 396, 200), tone: 0x1f3a3a, form: { kind: 'plane', pitch: 62, ridged: { along: 'u', period: 0.05, profile: 'step' } }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
+S({ id: 'bayWall', plane: 'rear', box: rear.b(70, 52, 396, 200), tone: 0x1f3a3a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
 for (let i = 0; i < 3; i++) {
   const y = 92 + i * 50;
   S({ id: 'shelf' + i, plane: 'rear', box: rear.b(76, y + 14, 384, 8), tone: 0x6c7a90, form: { kind: 'plane', pitch: 70 }, cast: 'none' });
@@ -50,7 +50,7 @@ for (let i = 0; i < 3; i++) {
 }
 S({ id: 'bayPipe', plane: 'rear', box: rear.b(70, 52, 396, 8), tone: 0x7d8ca3, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 const cor = mk('rear', 640);
-S({ id: 'corWall', plane: 'rear', box: cor.b(990, 60, 200, 210), tone: 0x26324a, form: { kind: 'plane', pitch: 62, ridged: { along: 'u', period: 0.05, profile: 'step' } }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
+S({ id: 'corWall', plane: 'rear', box: cor.b(990, 60, 200, 210), tone: 0x26324a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
 S({ id: 'corFloor', plane: 'rear', box: cor.b(990, 232, 200, 40), tone: 0x1e2638, form: { kind: 'plane', pitch: 65, horizon: 0.3 }, pattern: 'tiles', reflect: 0.3, gloss: 0.5, cast: 'none' });
 S({ id: 'corDoorL', plane: 'rear', box: cor.b(1050, 110, 38, 124), tone: 0x6a7a92, form: { kind: 'plane', pitch: 80 }, pattern: 'panels', cast: 'none' });
 S({ id: 'corDoorR', plane: 'rear', box: cor.b(1092, 110, 38, 124), tone: 0x6a7a92, form: { kind: 'plane', pitch: 80 }, pattern: 'panels', cast: 'none' });
@@ -94,11 +94,11 @@ for (let i = 0; i < 6; i++) {
   S({ id: 'post' + i, plane: 'fore', box: F.b(90 + i * 240, 280, 14, 80), tone: 0x151a26, form: { kind: 'round', of: 'cylinder' }, group: 'posts', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.04 } });
   S({ id: 'postCap' + i, plane: 'fore', box: F.b(86 + i * 240 + (i % 2), 276, 22, 8), tone: 0x2a3446, form: 'relief', group: 'caps', cast: 'none' });
 }
-S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x10141f, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
-S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x2a3446, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
+S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
+S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x4a5878, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
-  ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffb040, 0.35], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
+  ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffd860, 0.35], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
   lamp(rear.b(270, 100, 0, 0)[0], 100 / H, 'rear', 0xff5ab8, 0.5),
   lamp(1090 / W, 104 / H, 'play', 0xffc070, 0.5),
   lamp(planet.b(838, 126, 0, 0)[0], 126 / H, 'planet', 0xfff0d0, 0.6),

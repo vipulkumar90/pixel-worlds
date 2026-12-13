@@ -24,11 +24,11 @@ const G = (n) => (n * 37 % 11) / 11;   // deterministic variation 0..1
 
 // ---------------- far planes ----------------
 for (const [i, px, py, w] of [[0, .12, .26, .45], [1, .62, .15, .55], [2, 1.1, .24, .5], [3, 1.52, .17, .55], [4, 2.0, .2, .5], [5, 2.3, .27, .4]]) {
-  O(`mtn-${i}`, 'hill', [[px - w * .85, .72], [px - w * .6, py + .12], [px - w * .3, py + .05], [px - w * .08, py + .01], [px, py], [px + w * .1, py + .03], [px + w * .4, py + .09], [px + w * .6, py + .15], [px + w * .9, .72]], '#6e7cac', { kind: 'relief', ridged: { along: 'u', period: .3, profile: 'saw' } }, { edge: { kind: 'wobble', amp: .012, cell: .06 }, cast: 'none', moves: 'warp' });
+  O(`mtn-${i}`, 'hill', [[px - w * .85, .72], [px - w * .6, py + .12], [px - w * .3, py + .05], [px - w * .08, py + .01], [px, py], [px + w * .1, py + .03], [px + w * .4, py + .09], [px + w * .6, py + .15], [px + w * .9, .72]], '#6e7cac', { kind: 'relief', ridged: { along: 'u', period: .09, profile: 'saw' } }, { edge: { kind: 'wobble', amp: .012, cell: .06 }, cast: 'none', moves: 'warp' });
   for (let k = 0; k < 3; k++) {
     const o = G(i * 3 + k), sx = px - w * (.45 - k * .1), sy = py + .05 + k * .035;
-    O(`mtn-${i}-spur-${k}`, 'hill', [[sx, sy], [sx - w * .1, sy + .09 + o * .03], [sx - w * .03, sy + .14 + o * .03], [sx + w * .05, sy + .08], [sx + w * .03, sy + .02]], '#7a88b8', 'flat', { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
-    O(`mtn-${i}-gully-${k}`, 'hill', [[px + w * (.1 + k * .13), py + .04 + k * .02], [px + w * (.2 + k * .13), py + .15 + o * .03], [px + w * (.13 + k * .13), py + .17 + o * .03], [px + w * (.06 + k * .13), py + .07]], '#56628e', 'flat', { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
+    O(`mtn-${i}-spur-${k}`, 'hill', [[sx, sy], [sx - w * .1, sy + .09 + o * .03], [sx - w * .03, sy + .14 + o * .03], [sx + w * .05, sy + .08], [sx + w * .03, sy + .02]], '#7a88b8', { kind: 'relief', ridged: { along: 'u', period: .06, profile: 'saw' } }, { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
+    O(`mtn-${i}-gully-${k}`, 'hill', [[px + w * (.1 + k * .13), py + .04 + k * .02], [px + w * (.2 + k * .13), py + .15 + o * .03], [px + w * (.13 + k * .13), py + .17 + o * .03], [px + w * (.06 + k * .13), py + .07]], '#56628e', { kind: 'relief', ridged: { along: 'u', period: .06, profile: 'vee' } }, { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
   }
 }
 O('hills-d', 'hill', [[0, .60], [.4, .54], [.9, .58], [1.3, .52], [1.8, .57], [SW, .53], [SW, .72], [0, .72]], '#4a5684', RELIEF, { edge: { kind: 'wobble', amp: .01, cell: .05 } });
@@ -93,7 +93,7 @@ B('abut-l', 'play', .97, .625, .075, .09, T.STONE2, RELIEF, { pattern: { kind: '
 B('abut-r', 'play', 1.335, .625, .075, .09, T.STONE2, RELIEF, { pattern: { kind: 'courses', cell: .02 } });
 O('bridge-under', 'play', [[1.02, .655], [1.19, .612], [1.36, .655], [1.36, .688], [1.19, .648], [1.02, .688]], T.TIMBER, RELIEF, { pattern: { kind: 'boards', cell: .012 } });
 O('bridge-deck', 'play', [[.99, .635], [1.19, .585], [1.39, .635], [1.39, .655], [1.19, .605], [.99, .655]], T.WOOD, { kind: 'relief', ridged: { along: 'u', period: .02, profile: 'round' } }, { pattern: { kind: 'boards', cell: .012 } });
-for (let i = 0; i < 9; i++) { const u = i / 8, x = 1.0 + u * .38, yy = .635 - .05 * (1 - Math.pow((x - 1.19) / .19, 2)) - .004; B(`bridge-post-${i}`, 'play', x - .005, yy - .075, .011, .08, i % 4 === 0 ? T.RED : T.TIMBER, CYL); if (i % 4 === 0) E(`bridge-cap-${i}`, 'play', x - .009, yy - .098, .019, .026, T.RED, { kind: 'round', of: 'sphere' }); }
+for (let i = 0; i < 9; i++) { const u = i / 8, x = 1.0 + u * .38, yy = .635 - .05 * (1 - Math.pow((x - 1.19) / .19, 2)) - .004; B(`bridge-post-${i}`, 'play', x - .005, yy - .075, .011, .08, i % 4 === 0 ? T.RED : T.TIMBER, CYL, { cast: 'none' }); if (i % 4 === 0) E(`bridge-cap-${i}`, 'play', x - .009, yy - .098, .019, .026, T.RED, { kind: 'round', of: 'sphere' }, { cast: 'none' }); }
 O('bridge-rail-a', 'play', [[1.0, .568], [1.19, .518], [1.38, .568], [1.38, .575], [1.19, .525], [1.0, .575]], T.TIMBER, RELIEF);
 O('bridge-rail-b', 'play', [[1.0, .59], [1.19, .54], [1.38, .59], [1.38, .596], [1.19, .546], [1.0, .596]], T.TIMBER, RELIEF);
 // stone lantern on the near right bank

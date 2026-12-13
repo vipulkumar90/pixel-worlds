@@ -64,7 +64,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -102,7 +102,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -132,7 +139,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -166,7 +180,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -196,7 +217,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -230,7 +258,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -260,7 +295,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -314,7 +356,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -352,7 +394,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -382,7 +431,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -416,7 +472,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -446,7 +509,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -480,7 +550,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -510,7 +587,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -564,7 +648,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -602,7 +686,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -632,7 +723,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -666,7 +764,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -696,7 +801,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -730,7 +842,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -760,7 +879,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -814,7 +940,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -852,7 +978,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -882,7 +1015,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -916,7 +1056,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -946,7 +1093,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -980,7 +1134,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1010,7 +1171,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1064,7 +1232,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -1102,7 +1270,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1132,7 +1307,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1166,7 +1348,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1196,7 +1385,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1230,7 +1426,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1260,7 +1463,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1314,7 +1524,7 @@
     "kind": "relief",
     "ridged": {
      "along": "u",
-     "period": 0.3,
+     "period": 0.09,
      "profile": "saw"
     }
    },
@@ -1352,7 +1562,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1382,7 +1599,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1416,7 +1640,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1446,7 +1677,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1480,7 +1718,14 @@
     ]
    ],
    "tone": "#7a88b8",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "saw"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -1510,7 +1755,14 @@
     ]
    ],
    "tone": "#56628e",
-   "form": "flat",
+   "form": {
+    "kind": "relief",
+    "ridged": {
+     "along": "u",
+     "period": 0.06,
+     "profile": "vee"
+    }
+   },
    "cast": "none",
    "edge": {
     "kind": "wobble",
@@ -3963,7 +4215,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-cap-0",
@@ -3979,7 +4232,8 @@
    "form": {
     "kind": "round",
     "of": "sphere"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-1",
@@ -3994,7 +4248,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-2",
@@ -4009,7 +4264,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-3",
@@ -4024,7 +4280,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-4",
@@ -4039,7 +4296,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-cap-4",
@@ -4055,7 +4313,8 @@
    "form": {
     "kind": "round",
     "of": "sphere"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-5",
@@ -4070,7 +4329,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-6",
@@ -4085,7 +4345,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-7",
@@ -4100,7 +4361,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-post-8",
@@ -4115,7 +4377,8 @@
    "form": {
     "kind": "round",
     "of": "cylinder"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-cap-8",
@@ -4131,7 +4394,8 @@
    "form": {
     "kind": "round",
     "of": "sphere"
-   }
+   },
+   "cast": "none"
   },
   {
    "id": "bridge-rail-a",

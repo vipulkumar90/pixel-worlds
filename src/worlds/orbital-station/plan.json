@@ -380,7 +380,7 @@
    "material": {
     "ramp": "r3",
     "body": 2,
-    "emis": 200,
+    "emis": 120,
     "cast": "none"
    },
    "tone": 16773832

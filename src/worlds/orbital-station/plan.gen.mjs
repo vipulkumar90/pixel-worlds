@@ -18,7 +18,7 @@ const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x7d8ca3;
 S({ id: 'space', plane: 'sky', box: [0, 0, 1, 1], tone: 0x070a1e, form: 'flat', role: 'mass' });
 S({ id: 'atmo', plane: 'planet', box: planet.b(156, 38, 968, 968), kind: 'ellipse', tone: 0x1d5a90, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, role: 'mass', cast: 'none' });
 S({ id: 'planet', plane: 'planet', box: planet.b(166, 52, 948, 948), kind: 'ellipse', tone: 0x2b6fa6, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
-S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 200 });
+S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 120 });
 {
   const cx = 640, cy = 526, r = 474, pts = [];
   for (let k = 0; k <= 24; k++) { const th = (-90 + k * 7.5) * Math.PI / 180 + Math.PI; pts.push([cx + r * Math.cos(th - Math.PI), Math.min(360, cy + r * Math.sin(th - Math.PI))]); } // left arc, top->bottom

@@ -16,7 +16,7 @@ const S = (o) => { if (Number.isInteger(o.tone) && o.role !== 'light') { const m
 const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x7d8ca3;
 // ---- sky + planet ----
 S({ id: 'space', plane: 'sky', box: [0, 0, 1, 1], tone: 0x070a1e, form: 'flat', role: 'mass' });
-S({ id: 'atmo', plane: 'planet', box: planet.b(186, 62, 908, 908), kind: 'ellipse', tone: 0x2f7fb8, form: { kind: 'round', of: 'sphere' }, emis: 92, role: 'accent', cast: 'none' });
+S({ id: 'atmo', plane: 'planet', box: planet.b(186, 62, 908, 908), kind: 'ellipse', tone: 0x1d5a90, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, emis: 92, role: 'accent', cast: 'none' });
 S({ id: 'planet', plane: 'planet', box: planet.b(196, 76, 888, 888), kind: 'ellipse', tone: 0x2b6fa6, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.03 }, cast: 'none' });
 S({ id: 'sun', plane: 'planet', box: planet.b(832, 120, 12, 12), kind: 'ellipse', tone: 0xfff2c8, form: 'flat', role: 'light', emis: 200 });
 {
@@ -89,10 +89,10 @@ S({ id: 'guideCyan', plane: 'play', box: Pl.b(0, 318, 1280, 3), tone: 0x44e8ff, 
 S({ id: 'guideAmber', plane: 'play', box: Pl.b(0, 270, 1280, 2), tone: 0xffb040, form: 'flat', role: 'light', emis: 90 });
 // ---- fore (three tones, relief, broken edges) ----
 const F = mk('fore');
-S({ id: 'foreRail', plane: 'fore', box: F.b(0, 330, 1408, 30), tone: 0x151a26, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
-S({ id: 'foreRailTop', plane: 'fore', box: F.b(0, 330, 1408, 5), tone: 0x3a465c, form: 'relief', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.03 } });
+S({ id: 'foreRail', plane: 'fore', box: F.b(0, 330, 1408, 30), tone: 0x2a3446, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
+S({ id: 'foreRailTop', plane: 'fore', box: F.b(0, 330, 1408, 5), tone: 0x5a6a88, form: 'relief', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.03 } });
 for (let i = 0; i < 6; i++) {
-  S({ id: 'post' + i, plane: 'fore', box: F.b(90 + i * 240, 280, 14, 80), tone: 0x151a26, form: { kind: 'round', of: 'cylinder' }, group: 'posts', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.04 } });
+  S({ id: 'post' + i, plane: 'fore', box: F.b(90 + i * 240, 280, 14, 80), tone: 0x232c40, form: { kind: 'round', of: 'cylinder' }, group: 'posts', cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.04 } });
   S({ id: 'postCap' + i, plane: 'fore', box: F.b(86 + i * 240 + (i % 2), 276, 22, 8), tone: 0x2a3446, form: 'relief', group: 'caps', cast: 'none' });
 }
 S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });

@@ -243,7 +243,7 @@ function scene(app) {
       life.add(createBlades({ x: 208, y: 92 + i * 50 + 12, w: 186, preset: 'sprouts', colors: VINE, plane: rear, seed: 31 + i }));
     }
     life.add(createRotor({ x: 368, y: 168, r: 24, blades: 4, speed: 2.4, preset: 'wheel', colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
-    life.add(createCloudDrift({ x: 0, y: 40, w: B.layerBox.planet[0], h: 420, count: 16, speed: 7, kind: 'wisp', size: 240, colors: CLOUDC, plane: planeOf('planet') }));
+    life.add(createCloudDrift({ x: 0, y: 40, w: B.layerBox.planet[0], h: 420, count: 14, speed: 7, kind: 'wisp', size: [120, 260], colors: [0x1a4a78, 0x2c6aa0, 0x4a8cc4], plane: planeOf('planet') }));
     const tug = life.add(createDrifter({ x: 120, y: 190, dx: 380, speed: 5, mode: 'ping', shape: 'hull', w: 34, h: 9, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
     life.add(createRotor({ x: 477, y: 44, r: 26, blades: 2, speed: 0.7, preset: 'wheel', colors: [BOT[1], BOT[2], BOT[3]], plane: planeOf('truss') }));
     life.add(createDrifter({ x: 60, y: 120, dx: 420, speed: 9, mode: 'ping', shape: 'hull', w: 56, h: 12, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
@@ -393,6 +393,11 @@ function scene(app) {
         if (SCREEN_LAMPS.includes(i)) l.intensity = baseI[i] * lampLevel(app.__night ?? 0) * (0.8 + 0.2 * ((Math.floor(r.time * 3 + i * 1.7) & 1) ? 1 : 0.6)) * (holoPop > 0 && i === 1 ? 1.6 : 1);
         r.addLight(l);
       }
+      // slow searchlights over the far planes: light that crosses them, in their own layer px
+      const T = r.time;
+      r.addLight({ name: 'sweepRear', x: 210 + Math.sin(T * 0.21) * 170, y: 150, layer: 'rear', color: hexToLinear(0xbfffe0), radius: S.px(120), kind: 'point', soft: true, intensity: 0.55 });
+      r.addLight({ name: 'sweepTruss', x: 470 + Math.sin(T * 0.17 + 1) * 130, y: 110, layer: 'truss', color: hexToLinear(0xdff0ff), radius: S.px(110), kind: 'point', soft: true, intensity: 0.6 });
+      r.addLight({ name: 'sweepPlanet', x: 400 + Math.sin(T * 0.13 + 2) * 230, y: 230, layer: 'planet', color: hexToLinear(0xcfe4ff), radius: S.px(150), kind: 'point', soft: true, intensity: 0.5 * (1 - (app.__night ?? 0)) });
       // the drone's lamp and the bot's headlamp
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });
       r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0xdff6ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.8 : 0.28 });
@@ -401,7 +406,7 @@ function scene(app) {
     boxes: () => [
       { name: 'crew', x: crew?.x - 12, y: crew?.y - 48, w: 26, h: 50 },
       { name: 'bot', x: bot ? bot.s.x - 14 : 0, y: bot ? bot.s.y - 36 : 0, w: 30, h: 38 },
-      { name: 'drone', x: drone ? drone.s.x - 14 : 0, y: drone ? drone.s.y - 16 : 0, w: 28, h: 20 },
+      { name: 'drone', x: drone ? drone.s.x - 14 : 0, y: drone ? drone.s.y - 4 : 0, w: 28, h: 26 },
     ],
     api: {
       setWeather(w) { weather = w; setLevels(); },

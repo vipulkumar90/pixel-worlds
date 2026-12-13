@@ -62,7 +62,7 @@ function wallOutline() {
   out.push([W, 0], [W, H], [0, H]);
   return out;
 }
-add('wall', 'back', poly(wallOutline()), { kind: 'relief', facet: { cell: 0.016 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
+add('wall', 'back', poly(wallOutline()), { kind: 'relief', ridged: { along: 'v', period: 0.025, profile: 'step' }, facet: { cell: 0.06 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
 // brick arch and a lighter stone lintel round the open window
 add('wallArch', 'frame', poly((() => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 30, 52 + Math.sin(t) * 30]); } for (let i = 14; i >= 0; i--) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 24, 52 + Math.sin(t) * 24]); } return a; })()), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
 
@@ -147,7 +147,7 @@ function gear(id, plane, cx, cy, R, teeth, tooth, spokes, rimW, hubR, ramp = 'ir
   turners.push({ id, plane, cx, cy, R, teeth, box: [cx - R, cy - R, R * 2, R * 2] });
   motion.push({ shape: `${id}Rim`, op: 'turn' });
 }
-gear('g1', 'gearsM', 118, 196, 92, 30, 8, 6, 11, 14, 'iron', 4);
+gear('g1', 'gearsM', 118, 196, 92, 30, 8, 6, 11, 14, 'brass', 1);
 gear('g4', 'gearsM', 498, 140, 44, 16, 6, 6, 7, 8, 'brass', 2);
 gear('g5', 'gearsM', 556, 236, 38, 14, 6, 5, 6, 7);
 gear('g3', 'gearsF', 396, 152, 58, 20, 7, 6, 8, 10, 'iron', 4);
@@ -210,7 +210,7 @@ add('plinth', 'gearsM', box(0, 296, W, 10), { kind: 'relief' }, mat('stone', 2, 
 add('ledgeL', 'gearsM', box(0, 296, 214, 3), { kind: 'flat' }, mat('stone', 4, { cast: 'form' }));
 
 // ---------------------------------------------------------------- lamps (bodies at emis 90-130, real lights)
-const LAMP = (id, plane, x, y, r, radiusIn, color, cage) => LAMP0(id, plane, x, y, r, radiusIn * 1.35, color, cage);
+const LAMP = (id, plane, x, y, r, radiusIn, color, cage) => LAMP0(id, plane, x, y, r, radiusIn * 1.6, color, cage);
 const LAMP0 = (id, plane, x, y, r, radius, color, cage = true) => {
   add(id, plane, ell(x, y, r, r), { kind: 'round', of: 'sphere' }, mat('flame', 2, { emis: 115, cast: 'none' }), { role: 'light' });
   if (cage) add(`${id}Cage`, plane, box(x - r - 1, y - r - 2, r * 2 + 2, 2), { kind: 'flat' }, mat('iron', 2, { cast: 'none' }));
@@ -229,6 +229,9 @@ for (const x of [573, 599]) lamps.push({ x: FX(x), y: FY(90), plane: 'back', col
 add('banner', 'frame', poly([[150, 30], [178, 30], [178, 84], [164, 74], [150, 86]]), { kind: 'relief' }, mat('brick', 4, { pattern: pat('weave', 4), cast: 'form' }));
 add('bannerBar', 'frame', box(146, 28, 36, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
 motion.push({ shape: 'banner', op: 'warp', field: 'wind', amp: 0.014 });
+
+for (const [i, x, y, n] of [[0, 420, 31, 40], [1, 520, 31, 56], [2, 250, 31, 20]]) { add(`chain${i}`, 'frame', box(x, y, 3, n), { kind: 'round', of: 'cylinder' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' })); motion.push({ shape: `chain${i}`, op: 'warp', field: 'wind', amp: 0.012 }); }
+motion.push({ shape: 'lampChain', op: 'warp', field: 'wind', amp: 0.01 });
 
 // ---------------------------------------------------------------- the near plane: dark framing in 3 tones
 add('foreTop', 'fore', box(0, 0, W, 16), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));

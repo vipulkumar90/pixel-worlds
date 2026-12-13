@@ -5,7 +5,7 @@ import type { WorldEntry } from './registry'
 interface Props {
   world: WorldEntry
   opts: WorldOptions
-  onReady: (h: WorldHandle) => void
+  onReady: (h: WorldHandle, worldId: string) => void
 }
 
 /** Owns one canvas per mounted world; a fresh canvas per mount avoids reusing a dead GL context. */
@@ -28,7 +28,7 @@ export function WorldHost({ world, opts, onReady }: Props) {
       .then((h) => {
         if (dead) return h.destroy()
         handle = h
-        onReady(h)
+        onReady(h, world.id)
       })
       .catch((e: unknown) => !dead && setFailed({ id: world.id, msg: String(e instanceof Error ? e.message : e) }))
     return () => {

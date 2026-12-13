@@ -1,41 +1,50 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WorldHost } from './shell/WorldHost'
+import { WorldPicker } from './shell/WorldPicker'
 import { worlds } from './shell/registry'
+import { detectLang, t, worldTitle, type Lang } from './shared/i18n'
 import type { Quality, Weather, WorldHandle } from './shared/types'
 
 const KEY = 'pw-settings'
-interface Saved { world?: string; hour?: number; weather?: Weather; quality?: Quality }
+interface Saved { world?: string; hour?: number; weather?: Weather; quality?: Quality; lang?: Lang }
 const load = (): Saved => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} }
 }
+const params = new URLSearchParams(location.search)
 
 export default function App() {
   const [saved] = useState(load)
-  const urlWorld = new URLSearchParams(location.search).get('world')
-  const [id, setId] = useState(worlds.find((w) => w.id === (urlWorld ?? saved.world))?.id ?? worlds[0]?.id)
+  const [id, setId] = useState(worlds.find((w) => w.id === (params.get('world') ?? saved.world))?.id ?? worlds[0]?.id)
   const world = worlds.find((w) => w.id === id)
-  const urlHour = new URLSearchParams(location.search).get('hour')
+  const urlHour = params.get('hour')
   const [hour, setHour] = useState(urlHour !== null ? +urlHour : (saved.hour ?? world?.defaultHour ?? 12))
-  const urlWeather = new URLSearchParams(location.search).get('weather') as Weather | null
-  const [weather, setWeather] = useState<Weather>(urlWeather ?? saved.weather ?? 'clear')
+  const [weather, setWeather] = useState<Weather>((params.get('weather') as Weather | null) ?? saved.weather ?? 'clear')
   const [quality, setQuality] = useState<Quality>(saved.quality ?? 'auto')
+  const [lang, setLang] = useState<Lang>(saved.lang ?? detectLang())
   const [paused, setPaused] = useState(false)
   const [hud, setHud] = useState(true)
+  const [picking, setPicking] = useState(params.get('world') === null && !saved.world)
+  const [readyId, setReadyId] = useState<string>()
   const handle = useRef<WorldHandle>(null)
+  const userPaused = useRef(false)
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality }))
+    localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality, lang }))
     handle.current?.setTime(hour)
     handle.current?.setWeather(weather)
     handle.current?.setQuality(quality)
-  }, [id, hour, weather, quality])
+    document.documentElement.lang = lang
+  }, [id, hour, weather, quality, lang])
 
-  const onReady = useCallback((h: WorldHandle) => {
+  const onReady = useCallback((h: WorldHandle, worldId: string) => {
     handle.current = h
+    userPaused.current = false
     setPaused(false)
+    setReadyId(worldId)
   }, [])
 
   const togglePause = () => {
+    userPaused.current = !paused
     handle.current?.pause(!paused)
     setPaused(!paused)
   }
@@ -44,44 +53,61 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
       if (e.key === 'h') setHud((v) => !v)
       if (e.key === 'f') fullscreen()
     }
+    // a hidden tab burns battery for nothing: pause unless the user paused on purpose
+    const onVis = () => {
+      if (userPaused.current) return
+      handle.current?.pause(document.hidden)
+    }
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      removeEventListener('keydown', onKey)
+      document.removeEventListener('visibilitychange', onVis)
+    }
   }, [])
 
   if (!world) return <p className="err">No worlds found in src/worlds.</p>
   const hh = String(Math.floor(hour)).padStart(2, '0')
-  const mm = String(Math.round((hour % 1) * 60)).padStart(2, '0')
+  const mm = String(Math.round((hour % 1) * 60) % 60).padStart(2, '0')
+  const weathers = ['clear', ...world.weather] as Weather[]
+  const title = worldTitle(lang, world.id, world.title)
 
   return (
     <>
       <WorldHost world={world} opts={{ hour, weather, quality }} onReady={onReady} />
-      <button className="hudtoggle" onClick={() => setHud((v) => !v)} aria-label="Toggle controls" aria-pressed={hud}>
+      {readyId !== world.id && <div className="boot" role="status">{t(lang, 'loading')} {title}…</div>}
+      <p className="rotate" aria-hidden="true">{t(lang, 'rotate')}</p>
+      <button className="hudtoggle" onClick={() => setHud((v) => !v)} aria-label={t(lang, 'controls')} aria-pressed={hud}>
         {hud ? '×' : '☰'}
       </button>
       {hud && (
-        <div className="hud" role="group" aria-label="World controls">
-          <select value={id} onChange={(e) => setId(e.target.value)} aria-label="World">
-            {worlds.map((w) => <option key={w.id} value={w.id}>{w.title}</option>)}
-          </select>
+        <div className="hud" role="group" aria-label={t(lang, 'controls')}>
+          <button onClick={() => setPicking(true)}>{title} ▾</button>
           <label className="time">
             <span>{hh}:{mm}</span>
             <input type="range" min={0} max={24} step={0.1} value={hour}
-              onChange={(e) => setHour(+e.target.value)} aria-label="Time of day" />
+              onChange={(e) => setHour(+e.target.value)} aria-label={t(lang, 'time')} />
           </label>
-          <div className="chips" role="radiogroup" aria-label="Weather">
-            {(world.weather.length ? (['clear', ...world.weather] as Weather[]) : (['clear'] as Weather[])).map((w) => (
-              <button key={w} role="radio" aria-checked={weather === w} onClick={() => setWeather(w)}>{w}</button>
+          <div className="chips" role="radiogroup" aria-label={t(lang, 'weather')}>
+            {weathers.map((w) => (
+              <button key={w} role="radio" aria-checked={weather === w} onClick={() => setWeather(w)}>{t(lang, w)}</button>
             ))}
           </div>
-          <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label="Quality">
-            {['auto', 'high', 'med', 'low'].map((q) => <option key={q}>{q}</option>)}
+          <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label={t(lang, 'quality')}>
+            {(['auto', 'high', 'med', 'low'] as const).map((q) => <option key={q} value={q}>{t(lang, q)}</option>)}
           </select>
-          <button onClick={togglePause}>{paused ? 'play' : 'pause'}</button>
-          <button onClick={fullscreen}>full</button>
+          <button onClick={togglePause}>{t(lang, paused ? 'play' : 'pause')}</button>
+          <button onClick={fullscreen}>{t(lang, 'full')}</button>
+          <button onClick={() => setLang(lang === 'en' ? 'ja' : 'en')} aria-label={t(lang, 'language')}>{lang === 'en' ? '日本語' : 'EN'}</button>
         </div>
+      )}
+      {picking && (
+        <WorldPicker worlds={worlds} current={world.id} lang={lang}
+          onPick={(wid) => { setId(wid); setPicking(false) }} onClose={() => setPicking(false)} />
       )}
     </>
   )

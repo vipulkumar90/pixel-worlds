@@ -15,3 +15,4 @@ export const worlds: WorldEntry[] = Object.entries(metas)
     return load ? { ...meta, load } : null
   })
   .filter((w): w is WorldEntry => w !== null)
+  .filter((w) => import.meta.env.DEV || w.id !== 'demo')

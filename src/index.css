@@ -15,3 +15,17 @@ html, body, #root { margin: 0; height: 100%; background: #000; overflow: hidden;
 .hudtoggle { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid #fff3; background: rgb(12 10 16 / .6); color: #eadfcb; font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .hud { backdrop-filter: none; } }
+
+.boot { position: fixed; inset: 0; display: grid; place-items: center; background: #0c0a10; color: #eadfcb; font-size: 16px; letter-spacing: .04em; z-index: 5; pointer-events: none; }
+.picker { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; background: rgb(8 6 12 / .94); color: #eadfcb; }
+.pickerhead { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto 12px; }
+.pickerhead h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.pickerhead button { font: inherit; color: inherit; background: #fff1; border: 1px solid #fff3; border-radius: 6px; padding: 8px 14px; min-height: 40px; }
+.grid { list-style: none; margin: 0 auto; padding: 0; max-width: 1100px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; width: 100%; border: 1px solid #fff2; border-radius: 10px; overflow: hidden; background: #14111a; }
+.card img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.card .name { padding: 8px 12px 0; font-weight: 600; } .card .theme { padding: 0 12px 10px; opacity: .65; font-size: 12px; text-transform: capitalize; }
+.card:hover, .card:focus-visible, .card[aria-current='true'] { border-color: #e8b86a; } .card:focus-visible { outline: 2px solid #e8b86a; outline-offset: 2px; }
+.hint { max-width: 1100px; margin: 14px auto 0; opacity: .6; font-size: 13px; }
+.rotate { display: none; position: fixed; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 64px; margin: 0; color: #eadfcb; opacity: .75; font-size: 13px; }
+@media (orientation: portrait) and (max-width: 640px) { .rotate { display: block; } }

@@ -50,9 +50,9 @@ const LIGHTS = B.lamps.map((l, i) => {
     const b = B.layerOf[s.plane] === l.layer && !s.figure && planShapeBox(s.shape), u = b && l.x / w - b[0], v = b && l.y / h - b[1];
     if (b && u >= 0 && u <= b[2] && v >= 0 && v <= b[3]) on[/light|opening/.test(s.role) ? 0 : 1]++;
   }
-  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 2 ? { soft: true, intensity: 0.1 } : {}) };
+  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : {}) };
 });
-const SCREEN_LAMPS = [0, 1];     // console screens: they blink
+const SCREEN_LAMPS = [];     // console screens: they blink
 const baseI = LIGHTS.map((l) => l.intensity ?? 1);
 
 // ---- stars, painted into the sky layer (unlit space) ------------------------------------------------------------

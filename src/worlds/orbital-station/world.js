@@ -235,6 +235,8 @@ function scene(app) {
   function build() {
     life = createLife({ wind, particles: ps, events: app.events, collider: col, emit: EM, view: [W, H], seed: SEED, layers: B.stack });
     // cables swaying from the tray, a banner, the bay's vines, the fan on the rear wall: one wind
+    // floor planter tufts on the bot's patrol: they bend when it rolls past
+    for (const [x, w] of [[420, 56], [610, 64]]) life.add(createBlades({ x, y: 309, w, preset: 'sprouts', colors: VINE, seed: x }));
     for (const [x, len] of [[500, 34], [548, 26], [820, 40], [844, 30], [250, 36], [1060, 30]]) life.add(createStrands({ x, y: 34, w: 0, len, preset: x > 800 ? 'chain' : 'rope', colors: CABLE, seed: x }));
     life.add(createNet({ x: 488, y: 40, w: 22, h: 34, cols: 4, rows: 6, pin: 'top', preset: 'banner', colors: BANNER, fill: true }));
     const rear = planeOf('rear');

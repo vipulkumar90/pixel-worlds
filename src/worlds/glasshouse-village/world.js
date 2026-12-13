@@ -41,8 +41,8 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
   const idx = [1, 2, 3, 4, 5, 6, 7, 8];
   const plate = (/** @type {number} */ gy, /** @type {number} */ cover) => {
     const P = new Plate(pb.w, pb.h);
-    skyGradient(P, 0, 0, pb.w, pb.h, idx, { seam: 5, warp: 6, curve: 1.2, seed: B.seed, glow: { x: pb.w * 0.3, y: gy, r: pb.w * 0.4, ry: pb.h * 0.45, steps: 3, toward: 'end' } });
-    cloudField(P, { top: pb.h * 0.02, bottom: pb.h * 0.62, tones: { shade: 9, body: 10, lit: 11, rim: 12 }, seed: B.seed + 3, cover: cover + 0.2, cell: [pb.w * 0.18, pb.h * 0.07], light: [-1, -0.4] });
+    skyGradient(P, 0, 0, pb.w, pb.h, idx, { seam: Math.round(pb.h / 7 * 0.9), warp: 22, curve: 1.0, seed: B.seed, glow: { x: pb.w * 0.3, y: gy, r: pb.w * 0.4, ry: pb.h * 0.45, steps: 3, toward: 'end' } });
+    cloudField(P, { top: pb.h * 0.02, bottom: pb.h * 0.62, tones: { shade: 9, body: 10, lit: 11, rim: 12 }, seed: B.seed + 3, cover: cover + 0.2, cell: [pb.w * 0.09, pb.h * 0.17], soft: 0.9, belly: 8, light: [-1, -0.4] });
     return P;
   };
   const A = plate(pb.h * 0.62, 0.42), D = plate(pb.h * 0.7, 0.5), N = plate(pb.h * 0.8, 0.28);
@@ -90,7 +90,7 @@ const CAP_LINES = [
   [0.245, 0.295, 0.808, 0.295], [0.245, 0.31, 0.452, 0.17], [0.808, 0.31, 0.601, 0.17], [0.04, 0.46, 0.28, 0.46], [1.34, 0.44, 1.60, 0.44], [1.36, 0.66, 1.80, 0.66], [0.26, 0.56, 0.793, 0.56],
 ].map((l) => [l[0] * U, l[1] * H, l[2] * U, l[3] * H]);
 for (let i = 0; i < 130; i++) snowCaps.push([hash2(i, 31, 3) * SCENE_W, GROUND_Y0 + 8 + hash2(i, 32, 3) * (H - GROUND_Y0 - 14), Math.round(8 + hash2(i, 33, 3) * 18), Math.round(2 + hash2(i, 34, 3) * 3)]);
-const PUDDLES = [[544, 288, 70, 11], [397, 310, 86, 12], [768, 324, 100, 12], [192, 313, 70, 10]];
+const PUDDLES = [[544, 288, 96, 14], [397, 310, 110, 15], [768, 324, 130, 15], [192, 313, 96, 13]];
 
 /** @param {any} baked @param {any} events @param {any} ps @param {Record<string, number>} EM */
 function createMovers(baked, events, ps, EM) {
@@ -117,8 +117,8 @@ function createMovers(baked, events, ps, EM) {
   // butterflies over the bed
   life.add(createCritters({ x: 0.2 * U, y: 0.66 * H, count: 3, spacing: 26, preset: 'insects', colors: AIRC.petal }));
   // weather kits: levels are faded by setLevel; mist wisps are added while it is misty
-  const rain = life.add(createWeather(ps, { kind: 'rain', density: 2.6, colors: AIRC.rain, alpha: 0.9, splash: true, view: [W, H] }));
-  const snow = life.add(createWeather(ps, { kind: 'snow', density: 2.8, colors: AIRC.snow, view: [W, H] }));
+  const rain = life.add(createWeather(ps, { kind: 'rain', density: 6, colors: AIRC.rain, alpha: 1, splash: true, view: [W, H] }));
+  const snow = life.add(createWeather(ps, { kind: 'snow', density: 6.5, colors: AIRC.snow, view: [W, H] }));
   rain.setLevel(0); snow.setLevel(0);
   /** @type {any[]} */ const mist = [];
   bridgeLife(events, life, {
@@ -158,7 +158,7 @@ const scene = (/** @type {any} */ app) => {
       CAM.vx *= 0.9; if (Math.abs(CAM.vx) < 4) CAM.vx = 0;
       for (const k of /** @type {const} */ (['rain', 'snow', 'mist'])) WX[k] += (WT[k] - WX[k]) * Math.min(1, dt * 0.8);
       M.rain.setLevel(WX.rain); M.snow.setLevel(WX.snow);
-      snowAcc = Math.min(1, Math.max(0, snowAcc + (WT.snow > 0.5 ? dt / 25 : -dt / 12)));
+      snowAcc = Math.min(1, Math.max(0, snowAcc + (WT.snow > 0.5 ? dt / 9 : -dt / 12)));
       // mist wisps come and go
       if (WT.mist > 0.5 && !M.mist.length) for (const [y, h, sp, sz] of [[0.52, 0.18, 4, 1], [0.66, 0.22, -6, 1.3], [0.82, 0.2, 8, 1.5]])
         M.mist.push(M.life.add(createCloudDrift({ x: 0, y: y * H, w: SCENE_W, h: h * H, count: 9, speed: sp, kind: 'puff', size: [26 * sz, 60 * sz], colors: AIRC.mist, z: y > 0.7 ? Z.FRONT + 0.02 : Z.PROP })));
@@ -189,7 +189,7 @@ const scene = (/** @type {any} */ app) => {
       M.life.lights(r);
       // lights: the lanterns, the windows, the child's lantern; nearest the view first, 11 at most
       const cx = CAM.x + W / 2;
-      const lits = LIGHTS.filter((l) => Math.abs(l.x - cx) < W * 0.85).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, 10);
+      const lits = LIGHTS.filter((l) => Math.abs(l.x - cx) < W * 0.85).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx)).slice(0, 11);
       for (const l of lits) r.addLight(l);
       const cl = npcs.childLight(nightK);
       if (cl.on && Math.abs(cl.x - cx) < W * 0.7) r.addLight({ name: 'child', x: cl.x, y: cl.y, radius: 54, color: hexToLinear(0xffc070), kind: 'point', soft: true, intensity: 0.7, layer: B.layerOf.play });
@@ -267,7 +267,7 @@ const scene = (/** @type {any} */ app) => {
     if (k < 0.15) return;
     r.fx.style({ onMat: true, z: 0, lit: false, blend: 'alpha' });
     r.fx.mirrorStyle({ row: 1, jitter: 1, gap: 0.3, stretch: 1.2 });
-    for (const [x, y, w, h] of PUDDLES) r.fx.mirror(x - w / 2, y - h / 2, w, h, y - h / 2, 0xc8d8e8, 0.85 * k, ((t * 4) | 0) % 9);
+    for (const [x, y, w, h] of PUDDLES) r.fx.mirror(x - w / 2, y - h / 2, w, h, y - h / 2, 0xe8f4ff, 1 * k, ((t * 4) | 0) % 9);
     r.fx.style({ onMat: false });
   }
 
@@ -279,7 +279,7 @@ const scene = (/** @type {any} */ app) => {
   function drawSnow(/** @type {any} */ r) {
     if (snowAcc < 0.02) return;
     r.batch.style(SNOWST);
-    const th = 2 + Math.round(snowAcc * 3);
+    const th = 3 + Math.round(snowAcc * 5);
     for (const [x0, y0, x1, y1] of CAP_LINES) {
       const len = Math.abs(x1 - x0), dir = x1 >= x0 ? 1 : -1;
       for (let i = 0; i < len; i += 2) {

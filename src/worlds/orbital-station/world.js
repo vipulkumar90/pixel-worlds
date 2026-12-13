@@ -294,7 +294,7 @@ function scene(app) {
     const tx = cx * 0.4;
     r.batch.style(stT);
     for (let i = 0; i < 2; i++) {
-      const w = 44 - i * 14, span = 340 - w, lx = 365 + ((i * 110 + T * (i ? 9 : 11)) % span);
+      const w = 76 - i * 22, span = 340 - w, lx = 365 + ((i * 110 + T * (i ? 14 : 17)) % span);
       const x = Math.round(lx + tx), y = i ? 160 : 70;
       r.batch.rect(x, y, w, 7, BOT[1]); r.batch.rect(x + 4, y - 3, w - 14, 3, BOT[2]); r.batch.rect(x + w - 6, y + 7, 8, 3, BOT[0]);
       r.batch.style(stE); r.batch.rect(x + (Math.floor(T * 2 + i) % 2 ? 0 : w - 2), y + 2, 2, 2, i ? 0xff6a20 : 0x6dff9a); r.batch.style(stT);
@@ -308,7 +308,7 @@ function scene(app) {
     clouds = [0, 1, 2, 3, 4, 5].map((k) => {
       const w = 140 + k * 12, h = 30 + (k % 2) * 8, art = createSprite(w, h, { z: zl - 0.01 });
       paintSurface(art, shapeBlob(w / 2, h / 2, w * 0.4, h * 0.3, { amp: 0.28, lobes: 7, seed: 11 + k, flat: 0.25 }), formRound({ of: 'sphere', box: [4, 2, w - 8, h - 4], bands: 3, tilt: [0.5, -0.15] }), { ramp: CLOUDC, body: 1, occ: 0 }, { z: zl - 0.01 });
-      return { k, w, kit: life.add(createPainted({ layer: planetBuf, name: 'planet', art, x: 400, y: 120 + k * 17, plane: planeOf('planet'), mode: 'over' })), x0: k * 110, sp: 3 + k * 0.8 };
+      return { k, w, kit: life.add(createPainted({ layer: planetBuf, name: 'planet', art, x: 400, y: 120 + k * 17, plane: planeOf('planet'), mode: 'over' })), x0: k * 110, sp: 5 + k * 1.6 };
     });
   }
   function planetTick(r) {

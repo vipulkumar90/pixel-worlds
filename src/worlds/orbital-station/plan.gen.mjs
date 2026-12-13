@@ -67,7 +67,7 @@ for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play
 S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x66748c, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
 S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.2, gloss: 0.15 });
-for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffc070, 'c2'], [762, 0x6dff9a, 'c3']]) {
+for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffc070, 'c2'], [762, 0x7cffa0, 'c3']]) {
   S({ id: id + 'body', plane: 'play', box: Pl.b(x, 204, 84, 26), tone: 0x3b475c, form: 'relief', pattern: 'panels', group: 'consoles' });
   S({ id: id + 'scr', plane: 'play', box: Pl.b(x + 8, 208, 68, 14), tone: col, form: 'flat', role: 'light', emis: 105, group: 'screens' });
 }

@@ -21,26 +21,25 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-Polish pass: handed over at min 39 of 45 (86 %) on a fresh 45-minute clock for this pass (the original 90-minute clock had run out), CAPTURE NOW, round.mjs --handover: OK. Open: 7 look rows, the main ones lamp-ramps (palette-snap rings round the green console screen and a bay LED strip) and lone-px at the 1.0 % limit.
+(see the final line of the last round: HANDOVER_LINE_PLACEHOLDER)
 
-## Polish pass (what changed)
-- Rigid: the sky "changed" 9 % was bloom from the emissive atmosphere ellipse; atmo is now a plain mass (no emissive) and rigid.mjs PASSES (worst changed 1.7 %). Sun disc emissive 120 (in range).
-- Night: the planet sun lamp fades with the shift, the tone clock darkens the disc to three palette darks, fog thins at night: the disc is near black. City lights are not visible in the 23:00 shot (not verified why).
-- Far-plane motion: the round's STILL MASS warning is gone (truss 11.8 % px, planet cells 19 %, rear cells 16 %). Movers: a slow search light on the rear and truss planes, hand-drawn cloud wisps on the planet and station traffic with nav lights and a blinking dish beacon on the truss (batch rects at z .6 / .58 with the planes' parallax; engine kits on a plane did not draw here).
-- Figures: bot wheel and drone shell now orange (HAZ ramp), drone hit box fixed; crew, bot, drone pass the figure check in the last rounds, but it was sample dependent before.
-- Lamps: the green console lamp and the rear pink lamp were removed (they rang at the palette snap); the other console lamps are soft and weak.
-- Floor reflection: the plan mirror plus the live createReflection (neon lights) remain; no separate bakeReflection of the rear planes was added.
+## Second polish pass (what changed)
+- Wisp rectangles removed. The planet's motion is now soft painted cloud bands: shapeBlob + formRound sprites in a 3-step ramp a step off the disc (createPainted inside the planet layer, mode over), drifting slowly, removed at night so they do not glow on the dark side. The pale baked cloud spheres were removed too.
+- Night: the disc goes near black, the atmosphere keeps a dim blue limb (its tone maps to RING), and the 22 city lights now sit inside the visible window (x 490-680, y 96-188) and come on at dusk.
+- Atmosphere is no longer emissive (kept: it was the cause of the rigid sky bloom failure). rigid.mjs PASS.
+- lamp-ramps closed by dropping the two console glow lamps, the green screen tone nudged, floor lamp radius .36, matte desk top. Open look rows at the last round: none measured.
+- Reactive kits: two floor planter tufts on the bot patrol (a round said nothing reacted).
+- Trim tone darkened (it was the headroom clamp source).
 
 ## Test results
-- tsc clean, lint 0 warnings, npm test 5/5.
-- Shell strict shots (?world=orbital-station&hour=H&weather=W): 12, 19, 23 clear, 19 mist, 19 rain: 0 errors. Pointer drag pan verified earlier.
-- rigid.mjs (cam 200, moves 8;64, --noair): PASS.
+- tsc clean, lint 0 warnings, tests 5/5. rigid.mjs (cam 200, moves 8;64, --noair): PASS.
+- Shell strict shots at 2x: hours 12, 19, 23 clear, 19 mist, 19 rain, 0 errors; 4x crop of the window at 19 checked.
 - Real GPU, phone and audio not tested.
 
 ## Not verified / falls short
-- lamp-ramps and lone-px rows still open; headroom row flipped between runs.
-- Planet wisps read as flat streaks at 1x; night city lights not visible.
-- The night bot still reads green under the cyan lamp.
+- Crew and bot leg contrast flags (40-50 % of samples) remain advisory in the round.
+- The planet clouds are very low contrast by design; the planet still reads partly flat at midday.
+- Palette is at 249/256: any new colour can shift snaps (a trim or key change turned the window lavender and was reverted).
 
 ## Requests to lead
 - None blocking.

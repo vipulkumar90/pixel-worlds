@@ -21,7 +21,7 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-(see the final line of the last round: HANDOVER_LINE_PLACEHOLDER)
+Handed over at min 37 of 45 (81 %), CAPTURE NOW. Open: none. (Second polish pass, own 45-minute clock; round.mjs --handover: OK at round 19, not early.)
 
 ## Second polish pass (what changed)
 - Wisp rectangles removed. The planet's motion is now soft painted cloud bands: shapeBlob + formRound sprites in a 3-step ramp a step off the disc (createPainted inside the planet layer, mode over), drifting slowly, removed at night so they do not glow on the dark side. The pale baked cloud spheres were removed too.

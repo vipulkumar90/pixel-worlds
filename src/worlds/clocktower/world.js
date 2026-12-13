@@ -29,7 +29,7 @@ const clampCam = (/** @type {number} */ x) => Math.max(PAN.min, Math.min(PAN.max
 // ---- palette: the plan's colours + moonlit versions of the big materials + the figures' ramps --------------------
 const SKIN = rampFrom([0x5a3a2c, 0x9a6a50, 0xd8a47c, 0xf6d4b0, 0xffecd4], 5);
 const COAT = rampFrom([0x1c3448, 0x3e6a88, 0x78a8b8, 0xc4e0dc], 5);
-const TROU = rampFrom([0x0a0e1c, 0x18203a, 0x2c3a5c], 4);
+const TROU = rampFrom([0x3a4a6a, 0x7a90b8, 0xc4d4ec], 4);
 const APRON = rampFrom([0x6a5a48, 0x9a8468, 0xd0bc98, 0xf0e4c8], 5);
 const KH = 46;
 const COAT2 = rampFrom([0x6a3a30, 0xb4705a, 0xe0a088, 0xf8d4bc], 5), HAIR2 = rampFrom([0x5a3a2a, 0x8a6040, 0xc09866], 4);   // the apprentice

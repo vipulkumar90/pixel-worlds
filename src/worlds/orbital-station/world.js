@@ -16,7 +16,8 @@ const SCENE_W = plan.scene[0];
 
 // ---- palette: the plan's tones + the ramps of everything live -------------------------------------------------
 /** a planet tone as the eclipsed side shows it: 80 % toward a deep blue-black */
-const eclipse = (c) => ((((c >> 16) & 255) * 0.2 + 4 * 0.8) << 16) | ((((c >> 8) & 255) * 0.2 + 10 * 0.8) << 8) | ((c & 255) * 0.2 + 22 * 0.8);
+const NIGHTS = [0x04080f, 0x08111f, 0x0d1a2e];
+const eclipse = (c) => { const y = (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.6 + (c & 255) * 0.1) / 255; return NIGHTS[y < 0.3 ? 0 : y < 0.55 ? 1 : 2]; };
 const RIM = 0xaee8ff, OUT = 0x0a0c11, DK_CY = 0x0c5a6a, DK_AM = 0x6a4410, DK_GR = 0x14683c, DK_PK = 0x70104a;
 const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
 const SUIT = rampFrom([0x4a1c08, 0xa8481a, 0xee7a2c, 0xffb870, 0xffe2b8], 5);
@@ -24,8 +25,8 @@ const TROU = rampFrom([0x4a4a5c, 0x9a9aae, 0xe4e4f0], 5);
 const HAIR = rampFrom([0x0e0a12, 0x2a2038, 0x4c3a66], 4);
 const BOT = rampFrom([0x2c3440, 0x6a788c, 0xaebccc, 0xf0f6fc], 5);
 const HAZ = rampFrom([0x5a3200, 0xb06a00, 0xf0a020, 0xffd860], 4);
-const WHEEL = rampFrom([0x2a4a6a, 0x4a86b8, 0x9ad8ff], 3);
-const DRONE = rampFrom([0x141a28, 0x34425c, 0x6a7ea4, 0xb0c4e8], 4);
+const WHEEL = rampFrom([0x7a3a00, 0xe08a10, 0xffc040], 3);
+const DRONE = HAZ;
 const CLOUDC = [0x9fb8d4, 0xd4e4f4, 0xffffff];
 const STEAM = [0xe8f0fa, 0xb4c4d8, 0x7488a8];
 const HOLO = [0x1c6a88, 0x44e8ff, 0xcffaff];
@@ -38,9 +39,9 @@ const SPARK = [0xfff0b0, 0xffb040, 0xff6a20];
 const RAIN = [0xcfe6ff, 0x8fb4e0];
 
 const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 80, paint: { shapeOf, formOf, materialOf, paintSurface } });
-registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, RIM, 0x44e8ff, 0xffb040, 0x6dff9a],
-  ramps: [SKIN, SUIT, TROU, HAIR, BOT, HAZ, WHEEL, DRONE, TANKC, CABLE, BANNER, VINE, SHUT, STEAM, HOLO, SPARK, RAIN, CLOUDC] }));
-const DAY = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', areas: [], bloom: { halo: 0 }, lights: { dither: 0.02 } }));
+registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, RIM, ...NIGHTS, 0x44e8ff, 0xffb040, 0x6dff9a],
+  ramps: [SKIN, SUIT, TROU, HAIR, BOT, HAZ, WHEEL, TANKC, CABLE, BANNER, VINE, SHUT, STEAM, HOLO, SPARK, RAIN, CLOUDC] }));
+const DAY = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', areas: [], bloom: { halo: 0, sky: 0, intensity: 0.7, radius: 5 }, lights: { dither: 0.02 } }));
 
 const LIGHTS = B.lamps.map((l, i) => {
   const [w, h] = B.layerBox[l.layer], on = [0, 0];
@@ -48,7 +49,7 @@ const LIGHTS = B.lamps.map((l, i) => {
     const b = B.layerOf[s.plane] === l.layer && !s.figure && planShapeBox(s.shape), u = b && l.x / w - b[0], v = b && l.y / h - b[1];
     if (b && u >= 0 && u <= b[2] && v >= 0 && v <= b[3]) on[/light|opening/.test(s.role) ? 0 : 1]++;
   }
-  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : {}) };
+  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 3 ? { soft: true, intensity: 0.22 } : {}) };
 });
 const SCREEN_LAMPS = [0, 1, 2];     // console screens: they blink
 const baseI = LIGHTS.map((l) => l.intensity ?? 1);
@@ -241,9 +242,13 @@ function scene(app) {
       life.add(createBlades({ x: 18, y: 92 + i * 50 + 12, w: 186, preset: 'sprouts', colors: VINE, plane: rear, seed: 21 + i }));
       life.add(createBlades({ x: 208, y: 92 + i * 50 + 12, w: 186, preset: 'sprouts', colors: VINE, plane: rear, seed: 31 + i }));
     }
-    life.add(createRotor({ x: 368, y: 168, r: 15, blades: 4, speed: 2.4, preset: 'wheel', colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
-    life.add(createCloudDrift({ x: 0, y: 150, w: B.layerBox.planet[0], h: 130, count: 6, speed: 2.2, kind: 'wisp', size: 110, colors: CLOUDC, plane: planeOf('planet') }));
+    life.add(createRotor({ x: 368, y: 168, r: 24, blades: 4, speed: 2.4, preset: 'wheel', colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
+    life.add(createCloudDrift({ x: 0, y: 40, w: B.layerBox.planet[0], h: 420, count: 16, speed: 7, kind: 'wisp', size: 240, colors: CLOUDC, plane: planeOf('planet') }));
     const tug = life.add(createDrifter({ x: 120, y: 190, dx: 380, speed: 5, mode: 'ping', shape: 'hull', w: 34, h: 9, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
+    life.add(createRotor({ x: 477, y: 44, r: 26, blades: 2, speed: 0.7, preset: 'wheel', colors: [BOT[1], BOT[2], BOT[3]], plane: planeOf('truss') }));
+    life.add(createDrifter({ x: 60, y: 120, dx: 420, speed: 9, mode: 'ping', shape: 'hull', w: 56, h: 12, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
+    life.add(createDrifter({ x: 400, y: 214, dx: 380, speed: 6, mode: 'ping', shape: 'hull', w: 40, h: 10, colors: [BOT[1], BOT[2], BOT[3]], plane: planeOf('truss') }));
+    life.add(createDrifter({ x: 20, y: 60, dx: 330, speed: 8, mode: 'ping', shape: 'hull', w: 70, h: 16, colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
     tug.carry(createRotor({ r: 3, preset: 'prop', colors: [BOT[2], BOT[1], BOT[3]] }), 10, -6);
     // steam vents on a clock (offsets keep them apart); each vent also owns a burst jet for the tap
     HOT.vents.forEach(([x, y], i) => {
@@ -383,6 +388,7 @@ function scene(app) {
       life.lights(r);
       for (let i = 0; i < LIGHTS.length; i++) {
         const l = LIGHTS[i];
+        if (l.layer === 'planet') l.intensity = baseI[i] * (1 - 0.97 * (app.__night ?? 0));   // the sun sets on the planet disc
         // consoles blink in held steps; the lights follow the global shift level through intensity
         if (SCREEN_LAMPS.includes(i)) l.intensity = baseI[i] * lampLevel(app.__night ?? 0) * (0.8 + 0.2 * ((Math.floor(r.time * 3 + i * 1.7) & 1) ? 1 : 0.6)) * (holoPop > 0 && i === 1 ? 1.6 : 1);
         r.addLight(l);
@@ -414,7 +420,7 @@ export async function mount(canvas, opts = {}) {
   let nightK = 0, paused = false, sc = null;
   const fog0 = day.fog.density;
   let mistK = 0;
-  const apply = (hour) => { nightK = hourToNight(hour); blendEnv(env, day, night, nightK); const m = 1 + 1.6 * mistK; env.fog.density = fog0 * m; for (const k in day.fog.layers) env.fog.layers[k].density = day.fog.layers[k].density * m; };
+  const apply = (hour) => { nightK = hourToNight(hour); blendEnv(env, day, night, nightK); const m = (1 + 1.6 * mistK) * (1 - 0.8 * nightK * (1 - mistK)); env.fog.density = fog0 * m; for (const k in day.fog.layers) env.fog.layers[k].density = day.fog.layers[k].density * m; };
   let curHour = opts.hour ?? 12;
   apply(curHour);
   const holder = { __env: env, __night: nightK };

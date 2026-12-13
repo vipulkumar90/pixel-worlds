@@ -25,3 +25,12 @@ foliage/cloth/chains sway in ONE wind (`createWind`, `createLife`), at least 2 N
 6. Report: what you built, the handover line, screenshot paths, what falls short, what you did not verify, and the "Requests to lead".
 
 ## Ports to use (avoid clashes): clocktower 5301, glasshouse-village 5302, orbital-station 5303.
+
+## Lessons from worlds 1-3 (read before you start; all apply to every new world)
+- Do NOT hand over early. `round.mjs --handover` without `--early` is the only acceptable finish; early handovers were rejected three times. Run rounds in the background while editing if a round takes 2+ minutes (software GL).
+- Judge your own frames before reporting: view hours 12/19/23 and each weather at 2x and a 4x crop. Flat rectangles, banding, ruled edges, blocks over windows and lost lights were all shipped by agents who did not look.
+- Audio is part of the deliverable now: `setMuted(muted)` on the handle, procedural only, silent start, unmute creates/resumes the AudioContext inside the call, destroy() closes it, levels about -18 dBFS RMS and peaks under -3 (`__px.audio.render`). Pattern: `src/worlds/orbital-station/sound.js`, `glasshouse-village/audio.js`, `clocktower/sound.js`. Never pass `muted: true` to createApp (it disables the engine for good).
+- The shell owns `?weather=`, `?hour=`, quality, mute and reduced motion; a world reads `opts` only. `destroy()` must `app.stop()`, `app.renderer?.dispose?.()`, remove every listener, close audio. Keyboard handlers must ignore events whose target is INPUT/SELECT/BUTTON.
+- Scenes wider than a frame: drag/swipe/arrow-key camera (see clocktower, glasshouse, orbital world.js); `?cam=<px>` for test shots.
+- Windows: run vite with `--host 127.0.0.1` for the harness; always full `http://localhost:PORT/...` URLs; `--gpu swiftshader`; palette stays under 256 (keep headroom: ramp edits can snap colours); perf under SwiftShader is slow and not representative, but do not add per-frame allocations.
+- Original art only: no copyrighted characters, brands, real logos, or real signage text.

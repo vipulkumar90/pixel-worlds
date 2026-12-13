@@ -8,7 +8,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createPart, createWarp, liftArt, blendEnv, rampFrom, mixRamps, Z,
   createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createParticles, defineEmitters, createAmbience, veilTones,
-  createCollider, createJet, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
+  createCollider, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -169,7 +169,6 @@ function createMovers(baked, events) {
       parts[m.shape] = life.add(createPart({ ...on, art, x: bx + px, y: by + py, pivot: [px, py], angles: 48 }));
     }
   }
-  life.add(createJet({ x: 424, y: 279, dir: -90, len: 46, idle: 3.5, tell: 0.5, active: 1.4, preset: 'steam', colors: STEAM }));
   // dust motes in the window beam and round the lamps
   const amb = life.add(createAmbience(ps, [
     { source: 'view', emit: 'dust', colors: MOTE, rate: 4 },

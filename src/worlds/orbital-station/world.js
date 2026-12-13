@@ -7,6 +7,7 @@ import {
   createFigure, createBiped, contactShadow, createWind, createLife, createStrands, createBlades, createNet,
   createRotor, createDrifter, shapeBlob, formRound, createSprite, createPainted, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
 } from '../../engine/pixelcore.js';
+import { createStationSound } from './sound.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
 const [W, H] = plan.size;
@@ -227,6 +228,9 @@ function scene(app) {
   const EM = defineEmitters(ps, { sparks: { colors: SPARK }, drips: { preset: 'drip', colors: RAIN } });
   const col = createCollider({ rects: [[0, 306, SCENE_W, 60]] });
   let clouds = [], refl = null, clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
+  const sound = createStationSound(app.audio);
+  sound.setOn(false);
+  const jets = [];          // every vent jet, for the steam hiss: { jet, x, y }
   const bursts = [];       // vent bursts: { jet, left }
   const mistKits = [];
   const ptr = { down: false, sx: 0, cam0: 0, moved: false };
@@ -251,9 +255,9 @@ function scene(app) {
     tug.carry(createRotor({ r: 3, preset: 'prop', colors: [BOT[2], BOT[1], BOT[3]] }), 10, -6);
     // steam vents on a clock (offsets keep them apart); each vent also owns a burst jet for the tap
     HOT.vents.forEach(([x, y], i) => {
-      life.add(createJet({ x: x + (i === 1 ? 22 : 13), y, dir: -90, len: 46, idle: 4 + i, tell: 0.5, active: 1.4, preset: 'steam', colors: STEAM, offset: i * 1.7, seed: i, z: Z.ACTOR + 0.01 }));
+      jets.push({ jet: life.add(createJet({ x: x + (i === 1 ? 22 : 13), y, dir: -90, len: 46, idle: 4 + i, tell: 0.5, active: 1.4, preset: 'steam', colors: STEAM, offset: i * 1.7, seed: i, z: Z.ACTOR + 0.01 })), x: x + 13, y });
       const burst = createJet({ x: x + (i === 1 ? 22 : 13), y, dir: -90, len: 70, idle: 0, tell: 0, active: 1, preset: 'steam', colors: STEAM, seed: 40 + i, z: Z.ACTOR + 0.01 });
-      burst.on = false; life.add(burst); bursts.push({ jet: burst, left: 0, x });
+      burst.on = false; life.add(burst); bursts.push({ jet: burst, left: 0, x }); jets.push({ jet: burst, x: x + 13, y });
     });
     // coolant-mist weather: low steam all along the deck (off until 'mist')
     for (let i = 0; i < 8; i++) {
@@ -353,7 +357,7 @@ function scene(app) {
       if (Math.abs(p.x - ptr.sx) > 4) ptr.moved = true;
       if (ptr.moved) camera.x = Math.max(0, Math.min(SCENE_W - W, Math.round(ptr.cam0 - (p.x - ptr.sx))));
     }
-    if (ptr.down && p.released) { ptr.down = false; if (!ptr.moved && p.x >= 0) { hits++; hotspot(camera.x + p.x, camera.y + p.y); } }
+    if (ptr.down && p.released) { ptr.down = false; if (!ptr.moved && p.x >= 0) { hits++; sound.tap(hotspot(camera.x + p.x, camera.y + p.y)); } }
     const dir = (keys.down?.('right') ? 1 : 0) - (keys.down?.('left') ? 1 : 0);
     if (dir) camera.x = Math.max(0, Math.min(SCENE_W - W, camera.x + dir * 2));
   }
@@ -370,6 +374,7 @@ function scene(app) {
     if (shutter !== shutterGoal * 8 && tick % 3 === 0) shutter += shutterGoal ? 1 : -1;
     life.update(dt, camera);
     ps.update(dt, col, wind.sample);
+    sound.update({ night: app.__night ?? 0, weather, cam: camera.x, bot: bot.s, shutter, goal: shutterGoal, jets });
   }
 
   const holo = (r, x, y, big) => {
@@ -445,6 +450,7 @@ function scene(app) {
       mist: () => mistKits.map((k) => [k.on, k.state]),
       setCam(x) { camera.x = Math.max(0, Math.min(SCENE_W - W, Math.round(x))); },
       tap: (wx, wy) => hotspot(wx, wy),
+      sound,
     },
   };
 }
@@ -460,7 +466,7 @@ export async function mount(canvas, opts = {}) {
   apply(curHour);
   const holder = { __env: env, __night: nightK };
   const factory = (app) => { app.__env = env; app.__night = nightK; sc = scene(app); return sc; };
-  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: factory }, initial: 'main' });
+  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: factory }, initial: 'main', audio: { manifest: {} } });
   void holder;
   app.renderer.setEnvironment(env);
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
@@ -475,8 +481,9 @@ export async function mount(canvas, opts = {}) {
     setTime(hour) { curHour = hour; apply(hour); relight(); },
     setWeather(w) { sc.api.setWeather(w); mistK = w === 'mist' ? 1 : 0; apply(curHour); },
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
+    setMuted(muted) { sc.api.sound.setOn(!muted); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); app.renderer?.dispose?.(); },
+    destroy() { sc.api.sound.dispose(); app.stop(); app.renderer?.dispose?.(); },
   };
 }

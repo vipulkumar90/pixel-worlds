@@ -13,7 +13,7 @@ const rear = mk('rear'), truss = mk('truss'), planet = mk('planet');
 const shapes = [], seenTones = [];
 const dist = (a, b) => Math.hypot((a >> 16) - (b >> 16), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
 const S = (o) => { if (Number.isInteger(o.tone) && o.role !== 'light') { const m = seenTones.find((t) => dist(t, o.tone) < 40); if (m) o.tone = m; else seenTones.push(o.tone); } shapes.push(o); };
-const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x7d8ca3;
+const hull = 0x59687f, hullD = 0x2f3a4d, deck = 0x2b3447, trim = 0x6a7890;
 // ---- sky + planet ----
 S({ id: 'space', plane: 'sky', box: [0, 0, 1, 1], tone: 0x070a1e, form: 'flat', role: 'mass' });
 S({ id: 'atmo', plane: 'planet', box: planet.b(158, 44, 964, 964), kind: 'ellipse', tone: 0x4a96d8, form: { kind: 'round', of: 'sphere' }, pattern: { kind: 'streaks', cell: 0.02 }, role: 'mass', cast: 'none' });
@@ -36,7 +36,7 @@ S({ id: 'girderB', plane: 'truss', box: truss.b(690, 20, 16, 220), tone: 0x4b597
 S({ id: 'solar1', plane: 'truss', outline: truss.o([830, 44], [880, 34], [880, 96], [830, 106]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'solar2', plane: 'truss', outline: truss.o([500, 150], [680, 140], [680, 236], [500, 240]), tone: 0x24407a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'dishStrut', plane: 'truss', outline: truss.o([590, 120], [600, 120], [640, 170], [630, 172]), tone: 0x6c7a92, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
-S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x5a6a86, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
+S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x6c7a92, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
 S({ id: 'beacon', plane: 'truss', box: truss.b(504, 164, 6, 6), tone: 0xff4040, form: 'flat', role: 'light', emis: 120 });
 // ---- rear plane: hydroponic bay (left) and corridor (right) ----
 S({ id: 'bayWall', plane: 'rear', box: rear.b(70, 52, 396, 200), tone: 0x1f3a3a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });

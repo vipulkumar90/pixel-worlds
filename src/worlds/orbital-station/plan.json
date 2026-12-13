@@ -3053,11 +3053,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "ribs"
   },
   {
@@ -3077,11 +3077,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "ribs"
   },
   {
@@ -3101,11 +3101,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "ribs"
   },
   {
@@ -3125,11 +3125,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "ribs"
   },
   {
@@ -3149,11 +3149,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "ribs"
   },
   {
@@ -3173,11 +3173,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "mullions"
   },
   {
@@ -3197,11 +3197,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "mullions"
   },
   {
@@ -3221,11 +3221,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 9083312,
+   "tone": 5991046,
    "group": "mullions"
   },
   {
@@ -3245,11 +3245,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 9083312
+   "tone": 5991046
   },
   {
    "id": "desk",

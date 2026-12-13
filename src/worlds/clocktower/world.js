@@ -7,7 +7,7 @@ import plan from './plan.json' with { type: 'json' };
 import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createPart, createWarp, liftArt, blendEnv, rampFrom, mixRamps, Z,
-  createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createCritters, createParticles, defineEmitters, createAmbience, createWeather,
+  createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createCritters, createParticles, defineEmitters, createAmbience, createWeather, veilTones,
   createCollider, createCloudDrift, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
@@ -18,19 +18,23 @@ const SOFT_FROM = 6;   // lamps from this index on are wall glows (face, panes):
 const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 84, paint: { shapeOf, formOf, materialOf, paintSurface } });
 
 // ---- palette: the plan's colours + moonlit versions of the big materials + the figures' ramps --------------------
-const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
+const SKIN = rampFrom([0x5a3a2c, 0x9a6a50, 0xd8a47c, 0xf6d4b0, 0xffecd4], 5);
 const COAT = rampFrom([0x1c3448, 0x3e6a88, 0x78a8b8, 0xc4e0dc], 5);
-const TROU = rampFrom([0x1a1410, 0x3a2c24, 0x5a483a], 4);
-const HAIR = rampFrom([0x1a1414, 0x4a4040, 0x7a706a], 4);
-const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8];
+const TROU = rampFrom([0x0a0e1c, 0x18203a, 0x2c3a5c], 4);
+const APRON = rampFrom([0x6a5a48, 0x9a8468, 0xd0bc98, 0xf0e4c8], 5);
+const KH = 46;
+const HAIR = rampFrom([0x6a4a20, 0xb08840, 0xe8c870], 4);
+const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8], PIGN = 0x6a8a84, BEAK = 0xd8a070, EYE = 0x101018;
 const BAT = [0x1a1620, 0x2c2638, 0x5a4a60];
 const DAYC = rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), DUSKC = rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), NIGHTC = rampFrom([0x080a18, 0x141a38, 0x2c3458], 7);
 const MIST = rampFrom([0x3a2c44, 0x5e4a60, 0x8a7078], 4);
 const MOTE = [0xd8a860, 0xf4d090, 0xfff0c8];
 const RAINC = [0x9aa8c8, 0xd0d8ee];
+const MISTC = 0xa88ea0;
+const MISTV = { levels: 3, cell: [56, 9], grain: 0.75, edge: 0.9, wrap: 8, seed: 1 };
 const MOON = [0.38, 0.5, 1.0];
 const moonLit = mixRamps([RAMP.glow, RAMP.brick, RAMP.timber, RAMP.iron, RAMP.stone], [MOON.map((c) => c * 0.8)], { fill: [0.05, 0.06, 0.1], steps: 4 });
-registerPalette('plan', buildPalette({ colors: B.colors, ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, ...moonLit] }));
+registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], ...moonLit] }));
 
 // ---- light: three envs (noon, dusk = the plan's, night); blended by the hour -------------------------------------
 const base = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.02 } }));
@@ -81,6 +85,28 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
 
 // ---- the scene -----------------------------------------------------------------------------------------------------
 const FACE = { x: 408, y: 134 };
+// ---- creatures drawn here (the engine's critter kit is 8 px; these read at 1x) ----------------------------------
+const hash = (/** @type {number} */ n) => ((Math.imul(n + 1, 2654435761) >>> 0) % 10007) / 10007;
+/** @type {{ k: string, x: number, y: number, i: number, t0: number, f: number }[]} */
+const BIRD = [
+  ...[[548, 126], [562, 126], [602, 126], [246, 60], [208, 60]].map(([x, y], i) => ({ k: 'p', x, y, i, t0: -1e9, f: i % 2 ? -1 : 1 })),
+  ...[[300, 30], [314, 30], [492, 30]].map(([x, y], i) => ({ k: 'b', x, y, i: i + 9, t0: -1e9, f: 1 })),
+];
+/** startle every bird within r px of (x, y); each leaves a beat apart */
+function scatterBirds(x, y, r) { for (const b of BIRD) if (Math.hypot(b.x - x, b.y - y) < r) b.t0 = state.t + hash(b.i) * 0.5; }
+const OUT = 1.6, BACK = 2;
+/** where a startled bird is: null = perched, else [x, y, flapping] (null pos = out of frame) @param {any} b @param {number} t */
+function birdFlight(b, t) {
+  const dt = t - b.t0;
+  if (dt < 0) return null;
+  const away = 4 + hash(b.i + 3) * 3, d = b.i % 2 ? -1 : 1;
+  if (dt < OUT) { const u = dt / OUT; return [b.x + d * 260 * u * u, b.y - 20 - 150 * u + 40 * Math.sin(u * 9), true]; }
+  if (dt < OUT + away) return [-99, -99, true];
+  const u = (dt - OUT - away) / BACK;
+  if (u < 1) { const e = 1 - u; return [b.x - d * 200 * e * e, b.y - 150 * e * e + 6 * Math.sin(u * 14) * e, u < 0.85]; }
+  b.t0 = -1e9;
+  return null;
+}
 /** gear speeds, deg/s (meshing neighbours turn opposite ways, speed by 1/teeth) @type {Record<string, number>} */
 const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14 };
 /** teeth and spokes: the art repeats every 360 / gcd degrees */
@@ -127,28 +153,26 @@ function createMovers(baked, events) {
       turns.push({ id, part, period: 360 / sym, ang: 0 });
     } else if (m.op === 'warp') life.add(createWarp({ ...on, x, y, w, h, field: air, pin: 'top', amp: m.amp }));
     else if (m.op === 'cycle') {
-      const pivot = m.shape === 'bell' ? [(w >> 1), 0] : m.shape === 'pendBob' ? [3 + 1, 0] : [Math.round(w * 0.75), h - 1];
+      const pivot = m.shape === 'bell' ? [32, 4] : m.shape === 'pendBob' ? [3 + 1, 0] : [Math.round(w * 0.75), h - 1];
       let bx = x, by = y, bw = w, bh = h;
+      if (m.shape === 'bell') { bx = 198; by = 72; bw = 64; bh = 62; }
       if (m.shape === 'pendBob') { by = 208; bh = 306 - 208; bx = 456; bw = 30; }   // rod + bob + housing hook
       const art = liftArt(layer, bx, by, bw, bh);
       const px = m.shape === 'pendBob' ? 470 - bx : pivot[0], py = m.shape === 'pendBob' ? 0 : pivot[1];
       parts[m.shape] = life.add(createPart({ ...on, art, x: bx + px, y: by + py, pivot: [px, py], angles: 48 }));
     }
   }
-  // pigeons on the gallery rail and the yoke beam; bats under the top beam
-  const pigeons = life.add(createCritters({ spots: [[548, 126], [560, 126], [602, 126], [246, 60], [208, 60]], preset: 'birds', colors: PIG, scare: 40 }));
-  const bats = life.add(createCritters({ spots: [[300, 30], [312, 30], [492, 30]], preset: 'bats', perch: 'none', colors: BAT, scare: 30 }));
   // dust motes in the window beam and round the lamps
   const amb = life.add(createAmbience(ps, [
     { source: 'view', emit: 'dust', colors: MOTE, rate: 4 },
     { source: 'light', x: 130, y: 150, emit: 'dust', colors: MOTE, rate: 2 },
     { source: 'light', x: 268, y: 281, emit: 'dust', colors: MOTE, rate: 1 }]));
-  return { wind, ps, col, life, air, turns, parts, pigeons, bats, amb, EM, weather: /** @type {any} */ (null), mist: /** @type {any[]} */ ([]) };
+  return { wind, ps, col, life, air, turns, parts, amb, EM, weather: /** @type {any} */ (null) };
 }
 
 /** @param {any} app */
 const scene = (app) => {
-  const keeper = { R: createBiped({ H: 34, skin: SKIN, top: COAT, legs: TROU, hair: HAIR, outline: 0x0c0a10, belt: true, hairLen: 0.1, name: 'keeper' }) };
+  const keeper = { R: createBiped({ H: KH, skin: SKIN, top: COAT, legs: TROU, hair: HAIR, over: APRON, outline: 0x0c0a10, belt: true, hairLen: 0.1, head: 0.26, name: 'keeper' }) };
   const pose = keeper.R.pose;
   const kout = { x: 110, y: 304, turn: 1, legs: 'stand' };
   let stride = 0, px0 = 110, py0 = 304;
@@ -156,14 +180,8 @@ const scene = (app) => {
 
   const setWeatherKits = () => {
     if (!M) return;
-    if (M.weather) { M.life.remove(M.weather); M.weather = null; }
-    for (const k of M.mist) M.life.remove(k);
-    M.mist = [];
-    if (state.weather === 'rain') M.weather = M.life.add(createWeather(M.ps, { kind: 'rain', density: 1.6, colors: RAINC, collider: M.col, view: [W, H], lit: false }));
-    if (state.weather === 'mist') {
-      for (const [y, h, sp] of /** @type {any[]} */ ([[230, 50, 3, null], [270, 44, -4, null], [170, 50, 2, null]]))
-        M.mist.push(M.life.add(createCloudDrift({ x: 0, y, w: W, h, count: 3, speed: sp, kind: 'wisp', colors: MIST.slice(0, 3), size: [140, 260] })));
-    }
+    if (M.weather) { for (const e of M.weather) e.remove(); M.weather = null; }
+    if (state.weather === 'rain') M.weather = [M.ps.emitter(M.EM.drip, 50, 118), M.ps.emitter(M.EM.drip, 66, 118)];
   };
 
   weatherHook = setWeatherKits;
@@ -195,7 +213,7 @@ const scene = (app) => {
     stride = stridePhase(stride, mv, 20);
     px0 = kout.x; py0 = kout.y;
     // creatures feel the keeper
-    M.life.actor({ x: kout.x - 6, y: kout.y - 34, w: 12, h: 34 }, (kout.x - px0) * 60, 0);
+    M.life.actor({ x: kout.x - 6, y: kout.y - KH, w: 14, h: KH }, (kout.x - px0) * 60, 0);
     M.life.update(dt, scene.camera);
     M.ps.update(dt, M.col, M.wind.sample);
     // lamp flicker in held steps
@@ -211,11 +229,53 @@ const scene = (app) => {
   };
 
   function tap(/** @type {number} */ x, /** @type {number} */ y) {
-    if (x > 200 && x < 260 && y > 70 && y < 130) { state.bell = 1; M.pigeons.scatter(230, 90, 140); M.bats.scatter(230, 60, 140); return; }
+    if (x > 200 && x < 260 && y > 70 && y < 130) { state.bell = 1; scatterBirds(230, 90, 160); return; }
     if (x > 296 && x < 336 && y > 250 && y < 308) { state.lever = 1; state.spin = 1; return; }
     for (let i = 0; i < SOFT_FROM; i++) if (Math.hypot(x - LAMPS[i].x, y - LAMPS[i].y) < 14) { lampSet[i] = lampSet[i] > 0.5 ? 0 : 1; return; }
-    for (const [hx, hy] of [[548, 126], [560, 126], [602, 126], [246, 60], [208, 60]]) if (Math.hypot(x - hx, y - hy) < 16) { M.pigeons.scatter(hx, hy, 70); return; }
+    for (const b of BIRD) if (Math.hypot(x - b.x, y - (b.y - 6)) < 16) { scatterBirds(b.x, b.y, 80); return; }
   }
+
+  const drawBirds = (/** @type {any} */ r) => {
+    const b = r.batch, t = state.t, zP = B.stack.planes.find((/** @type {any} */ p) => p.name === 'gearsF')?.z ?? 0.2, zB = B.stack.planes.find((/** @type {any} */ p) => p.name === 'frame')?.z ?? 0.6;
+    for (const o of BIRD) {
+      const fl = birdFlight(o, t), flap = Math.floor(t * 12 + o.i) % 2;
+      if (o.k === 'p') {
+        b.style(makeStyle({ z: Math.max(0.02, (o.x > 500 ? zP : zB) - 0.03), occ: 0, emis: 0, outline: null, shade: 'flat' }));
+        const f = o.f;
+        let x = o.x, y = o.y, peck = 0;
+        if (fl) { if (fl[0] < -50) continue; x = fl[0]; y = fl[1]; } else peck = Math.floor((t + o.i * 1.7) * 2) % 9 === 0 ? 2 : 0;
+        const air = !!fl;
+        b.poly([[x - f * 4, y - 7], [x - f * 11, y - (air ? 6 : 4)], [x - f * 10, y - 2], [x - f * 3, y - 3]], PIG[0]);
+        b.ellipse(x, y - 5, 6, 4, 0, PIG[1]);
+        b.ellipse(x + f * 2, y - 4, 4, 2, 0, PIG[2]);
+        if (air) b.poly([[x - f, y - 6], [x - f * 6, y - 6 - (flap ? 11 : -3)], [x - f * 8, y - 6 - (flap ? 8 : -1)], [x + f * 2, y - 5]], PIG[0]);
+        else b.ellipse(x - f, y - 6, 4, 2.5, 0.3 * f, PIG[0]);
+        b.circle(x + f * 6, y - 9 + peck, 2.6, PIG[1]);
+        b.circle(x + f * 4, y - 7 + peck * 0.5, 1.8, PIGN);
+        b.tri(x + f * 8, y - 9.5 + peck, x + f * 11, y - 8.5 + peck, x + f * 8, y - 8 + peck, BEAK);
+        b.rect(x + f * 6, y - 10 + peck, 1, 1, EYE);
+        if (!air) { b.rect(x - 1, y - 2, 1, 2, BEAK); b.rect(x + 2, y - 2, 1, 2, BEAK); }
+      } else {
+        b.style(makeStyle({ z: Math.max(0.02, zB - 0.03), occ: 0, emis: 0, outline: null, shade: 'flat' }));
+        let x = o.x, y = o.y, air = false;
+        if (fl && fl[0] > -50) { x = fl[0]; y = fl[1]; air = true; }
+        else if (fl) continue;
+        else if (state.night > 0.55) { x = o.x + 90 * Math.sin(t * 0.55 + o.i * 2) ; y = 60 + 34 * Math.sin(t * 0.9 + o.i); air = true; }
+        if (air) {
+          const up = flap ? 7 : -3;
+          b.ellipse(x, y, 2.5, 3.5, 0, BAT[1]);
+          b.poly([[x, y - 1], [x - 9, y - 2 - up], [x - 6, y + 2], [x - 2, y + 2]], BAT[0]);
+          b.poly([[x, y - 1], [x + 9, y - 2 - up], [x + 6, y + 2], [x + 2, y + 2]], BAT[0]);
+          b.rect(x - 2, y - 5, 1, 2, BAT[2]); b.rect(x + 1, y - 5, 1, 2, BAT[2]);
+        } else {
+          b.ellipse(x, y + 7, 3, 6, 0, BAT[1]);
+          b.ellipse(x - 3, y + 7, 2, 5, 0.2, BAT[0]); b.ellipse(x + 3, y + 7, 2, 5, -0.2, BAT[0]);
+          b.circle(x, y + 12, 2, BAT[2]);
+          b.rect(x - 1, y, 2, 2, BAT[0]);
+        }
+      }
+    }
+  };
 
   const drawHands = (/** @type {any} */ r) => {
     const hh = state.hour, mn = (hh % 1) * 60;
@@ -252,14 +312,15 @@ const scene = (app) => {
       if (SKYCLOCK && state.skyU !== undefined && SKYCLOCK.set(state.skyU)) r.updateLayerRect('sky', 0, SKYCLOCK.y0, W, SKYCLOCK.y1 - SKYCLOCK.y0);
       M.life.draw(r.batch, 0, r.camera);
       drawHands(r);
+      drawBirds(r);
       // keeper
       pose.legs = kout.legs === 'walk' || kout.legs === 'climb' ? 'walk' : 'stand';
       pose.stride = stride; pose.turn = kout.turn;
       pose.breath = loopSway(r.time, 8, 2); pose.blink = loopBlink(r.time, 8, 3, 2);
       const t = state.t;
-      if (kout.legs === 'climb') { pose.hands[0] = 5; pose.hands[1] = 34 * 0.82 + 3 * Math.sin(stride * 6.28); pose.hands[2] = 5; pose.hands[3] = 34 * 0.7 - 3 * Math.sin(stride * 6.28); pose.bow = 0.05; }
-      else if (kout.legs === 'oil') { pose.hands[0] = 12; pose.hands[1] = 34 * 0.62 + 1.5 * Math.sin(t * 5); pose.hands[2] = 9; pose.hands[3] = 34 * 0.55; pose.bow = 0.08; }
-      else if (kout.legs === 'lever') { pose.hands[0] = 11; pose.hands[1] = 34 * 0.5 - 4 * state.lever; pose.hands[2] = NaN; pose.hands[3] = NaN; pose.bow = 0.1; }
+      if (kout.legs === 'climb') { pose.hands[0] = 5; pose.hands[1] = KH * 0.82 + 3 * Math.sin(stride * 6.28); pose.hands[2] = 5; pose.hands[3] = KH * 0.7 - 3 * Math.sin(stride * 6.28); pose.bow = 0.05; }
+      else if (kout.legs === 'oil') { pose.hands[0] = 12; pose.hands[1] = KH * 0.62 + 1.5 * Math.sin(t * 5); pose.hands[2] = 9; pose.hands[3] = KH * 0.55; pose.bow = 0.08; }
+      else if (kout.legs === 'lever') { pose.hands[0] = 11; pose.hands[1] = KH * 0.5 - 4 * state.lever; pose.hands[2] = NaN; pose.hands[3] = NaN; pose.bow = 0.1; }
       else { pose.hands[0] = pose.hands[1] = pose.hands[2] = pose.hands[3] = NaN; pose.bow = 0; }
       keeper.R.build();
       keeper.R.draw(r, Math.round(kout.x), Math.round(kout.y));
@@ -271,9 +332,20 @@ const scene = (app) => {
       // evening light beams from the open arch window: three nested levels, additive
       { const k = 1 - state.night * 0.5, c = state.night > 0.5 ? 0xa0b4ff : 0xffb070;
         r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.2 });
-        for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(60, 64, 300, 298, w0, w1 * 0.8, c, a * k); }
+        for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(60, 64, 300 + Math.round(16 * Math.sin(state.t * 0.25)), 298, w0, w1 * 0.8, c, a * k); }
+      if (state.weather === 'rain') {
+        const t = state.t;
+        r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0.96, air: false });
+        for (let k = 0; k < 44; k++) { const ph = (t * 90 + k * 41) % 100, x = 38 + ((k * 19) % 46) - ph * 0.22, y = 26 + ph * 0.95; r.fx.rect(Math.round(x), Math.round(y), 1, 4, RAINC[k & 1], 0.7); }
+      }
+      if (state.weather === 'mist') {
+        r.fx.style({ blend: 'alpha', lit: true, gain: 1, z: 0, air: true });
+        const t = state.t;
+        r.fx.veilStyle(MISTV).veilRect(-20, 236, W + 40, 70, MISTC, 0.36, -t * 4, 0);
+        r.fx.veilStyle(MISTV).veilRect(-20, 168, W + 40, 50, MISTC, 0.24, t * 2.5, 0);
+      }
       // keeper's lantern
-      r.addLight({ name: 'keeper', x: Math.round(kout.x + kout.turn * 7), y: Math.round(kout.y - 16), radius: 44, color: hexToLinear(0xffb870), kind: 'point', intensity: 0.55 * lampLevel(state.night) });
+      r.addLight({ name: 'keeper', x: Math.round(kout.x + kout.turn * 7), y: Math.round(kout.y - 22), radius: 52, color: hexToLinear(0xffb870), kind: 'point', intensity: 0.55 * lampLevel(state.night) });
       // stars and moon in the open window, at night
       if (state.night > 0.5) {
         r.fx.style({ blend: 'add', lit: false, gain: 1, z: Z.SKY });
@@ -281,7 +353,7 @@ const scene = (app) => {
       }
     },
     inspect: () => ({ warnings: [...B.warnings, ...(M ? M.life.warnings : [])], lamps: LAMPS.length, motion: B.motion.length, life: M ? { ...M.life.stats } : null }),
-    boxes: () => [{ name: 'keeper', role: 'hero', x: Math.round(kout.x) - 8, y: Math.round(kout.y) - 36, w: 16, h: 38 }],
+    boxes: () => [{ name: 'keeper', role: 'hero', x: Math.round(kout.x) - 10, y: Math.round(kout.y) - KH - 2, w: 20, h: KH + 4 }],
   };
   return scene;
 };

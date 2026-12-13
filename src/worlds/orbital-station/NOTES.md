@@ -21,25 +21,23 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-Handed over early at min 28 of 90 (31 %), NOT DONE by the round tool's standard (10 open items: rear/planet far planes flat in the light view, truss and planet planes under 8 % of the first view, fore plane one tone, lamp-body emissive on atmo/tank water, look-list items unticked). Early because each software-GL round costs 2+ minutes of the session, not because anyone asked for speed. Crew figure check passes since round 4.
+Handed over at min 73 of 90 (82 %), CAPTURE NOW, round.mjs --handover: OK. Open: 2 (lamp-ramps: palette snap rings round the green console lamp and the planet-side lamp 6; STILL MASS: planet/rear/truss planes barely move, only the clouds and the tug do).
 
 ## Test results
-- `npx tsc -b` clean, `npm run lint` clean (0 warnings), `npm test` 5/5, `npx vite build` OK.
-- shell shots (dist served on :5303, --gpu swiftshader --strict --wait 3000): hour 12, 19, 23: 0 console errors / 0 exceptions / 0 failed requests / 0 GL errors.
-- harness (vite dev) shots: mist, rain, cam 0 / 640 (bay, corridor), shutter, holo tap: strict OK.
-- rigid.mjs (cam 200, moves 8;64, --noair): PASS (worst light 0 %).
-- Inputs via scripted timeline: click on the viewport -> shutter lowers (hour 19); hold right -> camera pans to the corridor.
-- perf: software GL only; engine reports submit total 0.5 ms (CPU side) per frame; real GPU frame time not measured.
+- `npx tsc -b` clean, `npm run lint` clean, `npm test` 5/5.
+- Shell shots (vite dev :5303, --gpu swiftshader --strict --wait 4000, ?world=orbital-station&hour=H&weather=W): 12/19/23 clear, 19 mist, 19 rain: 0 console errors / exceptions / failed requests / GL errors.
+- Scripted pointer drag (pointer, down, 4 moves, up) pans the camera to the corridor: strict OK.
+- Earlier: click on viewport lowers shutter; hold right pans.
+- rigid.mjs (cam 200, moves 8;64, --noair): light 0 % on every plane; the sky plane's 'changed' is 9 % at the 64 px move (bloom only, limit 7 %): reported FAIL by the tool, not fixed.
+- Look rounds: 14 rounds, notes logged; look list ticked (sky-built with evidence, ground-face / cadence / mirror-strip n/a with reasons).
+- perf: software GL only; real GPU frame time not measured.
 
 ## Not verified / falls short
-- Pointer drag pan (only keyboard pan and click taps were driven).
-- Sunrise: the clock recolours the night side with a travelling dithered front, but the terminator SHAPE is fixed (not a moving terminator).
-- Bot at night reads as a green blob under the cyan lamp at 4x.
-- Real phone, audio (none implemented). Weather was verified inside the shell by seeding localStorage (pw-settings) on the dist origin: mist and rain both show (shots/shell/w_*.png in scratch).
-- Floor reflection of neon / holo is weak (plan mirror + gloss only; no bakeReflection pass); floor reads mostly as glossy tiles with lamp pools.
-- Round warnings left open: planet light range flat (far planes are rigid-lit; terminator is painted), near plane (fore) is one tone, truss plane 6 % of frame, lamp bodies of atmo/tank water below emissive 90, crew silhouette check on dark floor, drone below size floor (4 % of H).
-- Budgeted 90 min of look rounds NOT spent: handed over early (see handover line).
-- Corridor lights on the rear plane are hidden behind the header wall.
+- Rigid sky bloom 'changed' 9 % (limit 7 %) at a 64 px pan.
+- lamp-ramps and far-plane motion still open (above); the round's drone / bot leg checks flip between runs (sample dependent, bot legs 0.09-0.20).
+- Night: planet night side is tinted by the tone clock but palette snaps keep it blue-grey rather than near black.
+- Real phone, audio (none implemented).
+- Terminator is still one painted shape (now banded with storm clouds); the sweep moves with the shift but the shape does not change.
 
 ## Requests to lead
-- None blocking. Optional: shell could expose a `?weather=` URL param like `?hour=` for QA scripts (weather currently comes from localStorage).
+- None blocking.

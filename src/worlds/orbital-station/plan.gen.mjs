@@ -70,7 +70,7 @@ for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play
 S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x66748c, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
 S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.3, gloss: 0.6 });
-for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffb040, 'c2'], [762, 0x6dff9a, 'c3']]) {
+for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffc070, 'c2'], [762, 0x6dff9a, 'c3']]) {
   S({ id: id + 'body', plane: 'play', box: Pl.b(x, 204, 84, 26), tone: 0x3b475c, form: 'relief', pattern: 'panels', group: 'consoles' });
   S({ id: id + 'scr', plane: 'play', box: Pl.b(x + 8, 208, 68, 14), tone: col, form: 'flat', role: 'light', emis: 105, group: 'screens' });
 }
@@ -86,7 +86,7 @@ S({ id: 'cableTray', plane: 'play', box: Pl.b(0, 28, 1280, 6), tone: 0x3d495e, f
 S({ id: 'floor', plane: 'play', box: Pl.b(0, 262, 1280, 98), tone: deck, form: { kind: 'plane', pitch: 55, horizon: 0.55 }, pattern: { kind: 'tiles', cell: 0.09 }, reflect: 0.55, gloss: 0.7, cast: 'none' });
 for (const x of [700, 330]) S({ id: 'grate' + x, plane: 'play', box: Pl.b(x, x === 700 ? 288 : 304, 44, 8), tone: 0x1a2030, form: 'relief', pattern: 'weave', group: 'vents' });
 S({ id: 'guideCyan', plane: 'play', box: Pl.b(0, 318, 1280, 3), tone: 0x44e8ff, form: 'flat', role: 'light', emis: 100 });
-S({ id: 'guideAmber', plane: 'play', box: Pl.b(0, 270, 1280, 2), tone: 0xffb040, form: 'flat', role: 'light', emis: 90 });
+S({ id: 'guideAmber', plane: 'play', box: Pl.b(0, 270, 1280, 2), tone: 0xffc070, form: 'flat', role: 'light', emis: 90 });
 // ---- fore (three tones, relief, broken edges) ----
 const F = mk('fore');
 S({ id: 'foreRail', plane: 'fore', box: F.b(0, 330, 1408, 30), tone: 0x2a3446, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.006, cell: 0.05 } });
@@ -99,7 +99,7 @@ S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form
 S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x4a5878, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
-  ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffc070, 0.18], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
+  ...[[538, 214, 0xdff6ff, 0.3], [642, 214, 0xffe8c0, 0.25], [804, 214, 0xdfffe8, 0.3], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
   lamp(rear.b(270, 100, 0, 0)[0], 100 / H, 'rear', 0xff5ab8, 0.5),
   lamp(1090 / W, 104 / H, 'play', 0xffc070, 0.5),
   lamp(planet.b(838, 126, 0, 0)[0], 126 / H, 'planet', 0xfff0d0, 0.6),

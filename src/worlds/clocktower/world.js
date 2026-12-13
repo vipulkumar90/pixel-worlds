@@ -7,8 +7,8 @@ import plan from './plan.json' with { type: 'json' };
 import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createPart, createWarp, liftArt, blendEnv, rampFrom, mixRamps, Z,
-  createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createCritters, createParticles, defineEmitters, createAmbience, createWeather, veilTones,
-  createCollider, createCloudDrift, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
+  createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createParticles, defineEmitters, createAmbience, veilTones,
+  createCollider, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 

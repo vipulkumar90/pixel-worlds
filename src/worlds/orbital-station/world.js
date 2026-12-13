@@ -5,7 +5,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear, rampFrom,
   planShapeBox, blendEnv, shapeOf, formOf, materialOf, paintSurface, makeStyle, Z,
   createFigure, createBiped, contactShadow, createWind, createLife, createStrands, createBlades, createNet,
-  createRotor, createDrifter, createCloudDrift, createToneClock, createEmitterSwitch, createJet, createWeather, createParticles, defineEmitters, createCollider,
+  createRotor, createDrifter, createCloudDrift, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -15,8 +15,9 @@ const SEED = 7;
 const SCENE_W = plan.scene[0];
 
 // ---- palette: the plan's tones + the ramps of everything live -------------------------------------------------
-const NIGHT_DAY = 0x14294a, NIGHT_ECLIPSE = 0x060d1c;
-const OUT = 0x0a0c11, DK_CY = 0x0c5a6a, DK_AM = 0x6a4410, DK_GR = 0x14683c, DK_PK = 0x70104a;
+/** a planet tone as the eclipsed side shows it: 80 % toward a deep blue-black */
+const eclipse = (c) => ((((c >> 16) & 255) * 0.2 + 4 * 0.8) << 16) | ((((c >> 8) & 255) * 0.2 + 10 * 0.8) << 8) | ((c & 255) * 0.2 + 22 * 0.8);
+const RIM = 0xaee8ff, OUT = 0x0a0c11, DK_CY = 0x0c5a6a, DK_AM = 0x6a4410, DK_GR = 0x14683c, DK_PK = 0x70104a;
 const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
 const SUIT = rampFrom([0x4a1c08, 0xa8481a, 0xee7a2c, 0xffb870, 0xffe2b8], 5);
 const TROU = rampFrom([0x4a4a5c, 0x9a9aae, 0xe4e4f0], 5);
@@ -37,7 +38,7 @@ const SPARK = [0xfff0b0, 0xffb040, 0xff6a20];
 const RAIN = [0xcfe6ff, 0x8fb4e0];
 
 const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 80, paint: { shapeOf, formOf, materialOf, paintSurface } });
-registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, 0x44e8ff, 0xffb040, 0x6dff9a],
+registerPalette('plan', buildPalette({ colors: [...B.colors, 0xffffff, 0xbcd4ff, 0xffe8c0, OUT, DK_CY, DK_AM, DK_GR, DK_PK, RIM, 0x44e8ff, 0xffb040, 0x6dff9a],
   ramps: [SKIN, SUIT, TROU, HAIR, BOT, HAZ, WHEEL, DRONE, TANKC, CABLE, BANNER, VINE, SHUT, STEAM, HOLO, SPARK, RAIN, CLOUDC] }));
 const DAY = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', areas: [], bloom: { halo: 0 }, lights: { dither: 0.02 } }));
 
@@ -74,9 +75,9 @@ const S_HOLO = makeStyle({ z: Z.ACTOR + 0.01, occ: 0, emis: 120, emisGI: null, o
 const S_SHUT = makeStyle({ z: Z.ACTOR - 0.02, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
 
 function createBot() {
-  const Hh = 34;
+  const Hh = 38;
   const fig = createFigure({
-    size: [Math.ceil(Hh * 1.4), Math.ceil(Hh * 1.3)], outline: OUT, light: [-0.6, -0.8],
+    size: [Math.ceil(Hh * 1.4), Math.ceil(Hh * 1.3)], outline: RIM, light: [-0.6, -0.8],
     parts: { wheel: { ramp: WHEEL }, armFar: { ramp: BOT, dim: 1 }, body: { ramp: BOT, finish: 'metal' }, stripe: { ramp: HAZ }, head: { ramp: BOT, finish: 'metal' }, ant: { ramp: WHEEL }, armNear: { ramp: BOT }, tool: { ramp: HAZ } },
   });
   const P = fig.part, POSE = { turn: 1, dx: 0, shear: 0, sy: 1 }, A = new Float64Array(2), T = new Float64Array(2);
@@ -151,7 +152,7 @@ function createCrew() {
 }
 
 function createDrone() {
-  const Hh = 14;
+  const Hh = 24;
   const fig = createFigure({ size: [Hh * 2, Hh * 2], outline: OUT, light: [-0.6, -0.8], parts: { shell: { ramp: DRONE, finish: 'metal' }, fin: { ramp: BOT, dim: 1 } } });
   const P = fig.part, POSE = { turn: 1, dx: 0, shear: 0, sy: 1 };
   const s = { x: 640, y: 110, face: 1 };
@@ -168,7 +169,7 @@ function createDrone() {
     fig.finish();
     const rx = Math.round(s.x), ry = Math.round(s.y);
     r.batch.style(S_ACT); fig.draw(r.batch, rx, ry);
-    r.batch.style(S_EMI); r.batch.rect(rx + s.face * 4, ry - Hh * 0.55, 2, 2, Math.floor(r.time * 2) % 2 ? 0xff6a20 : 0x44e8ff);
+    r.batch.style(S_EMI); r.batch.rect(rx + s.face * 7, ry - Hh * 0.55, 3, 3, Math.floor(r.time * 2) % 2 ? 0xff6a20 : 0x44e8ff);
   }
   return { s, update, draw };
 }
@@ -214,6 +215,7 @@ function drawSigns(r, tick) {
 }
 
 // ---- the scene ---------------------------------------------------------------------------------------------------
+const NEON = [[538, 214, 0x44e8ff, 60], [642, 214, 0xffb040, 50], [804, 214, 0x6dff9a, 50], [910, 59, 0xff3fa8, 70], [660, 330, 0x44e8ff, 40]];
 const HOT = { vents: [[409, 236], [722, 288], [352, 304], [1013, 236]], consoles: [480, 196, 860, 262], window: [480, 40, 860, 196], tankBox: [872, 84, 948, 212] };
 
 function scene(app) {
@@ -222,7 +224,7 @@ function scene(app) {
   const ps = createParticles({ capacity: 1024, seed: SEED });
   const EM = defineEmitters(ps, { sparks: { colors: SPARK }, drips: { preset: 'drip', colors: RAIN } });
   const col = createCollider({ rects: [[0, 306, SCENE_W, 60]] });
-  let clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
+  let refl = null, clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
   const bursts = [];       // vent bursts: { jet, left }
   const mistKits = [];
   const ptr = { down: false, sx: 0, cam0: 0, moved: false };
@@ -258,16 +260,26 @@ function scene(app) {
     bot = createBot(); crew = createCrew(); drone = createDrone();
     if (app.param?.('shutter', false)) shutterGoal = 1;   // test hook: start with the blast shutter closing
     drone.update(0);
+    refl = life.add(createReflection({ axis: 'y', line: 262, x: 0, y: 262, w: SCENE_W, h: 98, onMat: true, stretch: 1, gap: 0.2, jitter: 1, fade: 0.3, seed: 3 }));
   }
 
   /** the planet's night side recolours with the shift (createToneClock, front sweeping left to right) and its city lights come on one by one at dusk */
   function initPlanet(baked) {
     planetBuf = baked.buffers.planet; planetLayer = baked.layers.find((l) => l.name === 'planet');
-    const { w, h, albedo, aux } = planetBuf, d = new Uint8Array(w * h);
+    const { w, h, albedo, aux } = planetBuf, d = new Uint8Array(w * h), day = [], dark = [], idx = new Map();
+    const KEEP = new Set([0xfff2c8, 0xffc070]);   // sun disc and city lights: not recoloured, they have their own switch
     nightPx = 0;
-    for (let i = 0; i < w * h; i++) { const k = i * 4; if (aux[k] !== 0 && ((albedo[k] << 16) | (albedo[k + 1] << 8) | albedo[k + 2]) === NIGHT_DAY) { d[i] = 1; nightPx++; } }
+    for (let i = 0; i < w * h; i++) {
+      const k = i * 4; if (aux[k] === 0) continue;
+      const c = (albedo[k] << 16) | (albedo[k + 1] << 8) | albedo[k + 2];
+      if (KEEP.has(c)) continue;
+      const q = c & 0xfcfcfc;                       // 6 bits a channel: at most a few hundred distinct tones
+      let t = idx.get(q);
+      if (t === undefined) { if (day.length >= 250) continue; t = day.length + 1; idx.set(q, t); day.push(c); dark.push(eclipse(c)); }
+      d[i] = t; nightPx++;
+    }
     const plate = { w, h, d };
-    clock = createToneClock(planetBuf, [{ plate, colors: [NIGHT_DAY] }, { plate, colors: [NIGHT_ECLIPSE] }], { sweep: 0.85, dir: 'right' });
+    clock = createToneClock(planetBuf, [{ plate, colors: day }, { plate, colors: dark }], { sweep: 0.9, dir: 'right' });
     citySw = null;
   }
   function planetTick(r) {
@@ -276,7 +288,7 @@ function scene(app) {
     if (clock.set(n)) r.updateLayerRect?.('planet', 0, clock.y0, planetBuf.w, clock.y1 - clock.y0);
     if (!citySw) {
       const rects = plan.shapes.filter((s) => s.id.startsWith('city')).map((s) => { const [x, y, bw] = s.shape.box; return { x: Math.round(x * planetBuf.w), y: Math.round(y * planetBuf.h), w: Math.max(2, Math.round(bw * planetBuf.w)), h: 2 }; });
-      citySw = createEmitterSwitch(app.renderer, planetLayer, rects, { off: NIGHT_DAY });
+      citySw = createEmitterSwitch(app.renderer, planetLayer, rects, { off: 0x14294a });
       citySw.setAll(() => 0);
     }
     citySw.setAll((i) => Math.max(0, Math.min(1, n * 3 - 0.9 - (i % 9) * 0.1)));
@@ -365,6 +377,7 @@ function scene(app) {
         for (let y = 0; y < hgt; y += 6) { r.batch.rect(480, 40 + y, 380, 5, SHUT[1 + ((y / 6) | 0) % 2]); r.batch.rect(480, 44 + y, 380, 1, SHUT[0]); r.batch.rect(480, 40 + y, 380, 1, SHUT[3]); }
       }
       life.draw(r.batch, 1);
+      for (const [x, y, c, rad] of NEON) refl.light(x, y, c, rad);
       life.drawFx(r.fx);
       ps.drawInto(r.batch, r.fx);
       life.lights(r);
@@ -376,13 +389,13 @@ function scene(app) {
       }
       // the drone's lamp and the bot's headlamp
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });
-      r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0x44e8ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.9 : 0.4 });
+      r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0xdff6ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.8 : 0.28 });
     },
     inspect: () => ({ warnings: [...B.warnings, ...(life?.warnings ?? [])], lamps: LIGHTS.length, weather, cam: camera.x, shutter, nightPx, shutterGoal, ptr: [app.input.pointer.x, app.input.pointer.y, ptr.down, ptr.moved, hits], life: { ...(life?.stats ?? {}) } }),
     boxes: () => [
       { name: 'crew', x: crew?.x - 12, y: crew?.y - 48, w: 26, h: 50 },
       { name: 'bot', x: bot ? bot.s.x - 14 : 0, y: bot ? bot.s.y - 36 : 0, w: 30, h: 38 },
-      { name: 'drone', x: drone ? drone.s.x - 8 : 0, y: drone ? drone.s.y - 10 : 0, w: 16, h: 14 },
+      { name: 'drone', x: drone ? drone.s.x - 14 : 0, y: drone ? drone.s.y - 16 : 0, w: 28, h: 20 },
     ],
     api: {
       setWeather(w) { weather = w; setLevels(); },

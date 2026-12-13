@@ -44,6 +44,11 @@
    16760944,
    16772258,
    16772521,
+   269121,
+   1520222,
+   2902652,
+   4678804,
+   6455213,
    4412007,
    7504796,
    10795220,
@@ -54,11 +59,6 @@
    5991046,
    8228007,
    10596298,
-   201794,
-   1190493,
-   2375802,
-   3954832,
-   5665191,
    9109504,
    12845080,
    16728128,
@@ -147,25 +147,25 @@
     16772521
    ],
    "r6": [
+    269121,
+    1520222,
+    2902652,
+    4678804,
+    6455213
+   ],
+   "r7": [
     4412007,
     7504796,
     10795220,
     14479359,
     15268607
    ],
-   "r7": [
+   "r8": [
     2174017,
     4016738,
     5991046,
     8228007,
     10596298
-   ],
-   "r8": [
-    201794,
-    1190493,
-    2375802,
-    3954832,
-    5665191
    ],
    "r9": [
     9109504,
@@ -362,6 +362,10 @@
    "material": {
     "ramp": "r2",
     "body": 2,
+    "pattern": {
+     "cell": 0.03,
+     "kind": "streaks"
+    },
     "cast": "none"
    },
    "tone": 3112888
@@ -1147,6 +1151,122 @@
    "group": "cities"
   },
   {
+   "id": "storm4",
+   "plane": "planet",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.6620370370370371,
+     0.5555555555555556,
+     0.1736111111111111,
+     0.1111111111111111
+    ],
+    "kind": "ellipse",
+    "edge": {
+     "kind": "wobble",
+     "amp": 0.01,
+     "cell": 0.03
+    }
+   },
+   "form": {
+    "kind": "round",
+    "of": "sphere"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 2902652
+  },
+  {
+   "id": "storm5",
+   "plane": "planet",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.8009259259259259,
+     0.75,
+     0.1388888888888889,
+     0.09444444444444444
+    ],
+    "kind": "ellipse",
+    "edge": {
+     "kind": "wobble",
+     "amp": 0.01,
+     "cell": 0.03
+    }
+   },
+   "form": {
+    "kind": "round",
+    "of": "sphere"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 1321290
+  },
+  {
+   "id": "storm6",
+   "plane": "planet",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.6388888888888888,
+     0.9166666666666666,
+     0.19675925925925927,
+     0.12222222222222222
+    ],
+    "kind": "ellipse",
+    "edge": {
+     "kind": "wobble",
+     "amp": 0.01,
+     "cell": 0.03
+    }
+   },
+   "form": {
+    "kind": "round",
+    "of": "sphere"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 2902652
+  },
+  {
+   "id": "storm7",
+   "plane": "planet",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.8472222222222222,
+     1,
+     0.10416666666666667,
+     0.08333333333333333
+    ],
+    "kind": "ellipse",
+    "edge": {
+     "kind": "wobble",
+     "amp": 0.01,
+     "cell": 0.03
+    }
+   },
+   "form": {
+    "kind": "round",
+    "of": "sphere"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 1321290
+  },
+  {
    "id": "cloud1",
    "plane": "planet",
    "role": "mass",
@@ -1184,7 +1304,7 @@
     "of": "sphere"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
@@ -1224,7 +1344,7 @@
     "of": "sphere"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
@@ -1259,7 +1379,7 @@
     "of": "sphere"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
@@ -1294,7 +1414,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "cast": "none"
    },
@@ -1317,11 +1437,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r6",
     "body": 2,
     "cast": "none"
    },
-   "tone": 5991046
+   "tone": 2902652
   },
   {
    "id": "girderB",
@@ -1340,11 +1460,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r6",
     "body": 2,
     "cast": "none"
    },
-   "tone": 5991046
+   "tone": 2902652
   },
   {
    "id": "solar1",
@@ -1414,7 +1534,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "pattern": {
      "cell": 0.012,
@@ -1422,7 +1542,7 @@
     },
     "cast": "none"
    },
-   "tone": 2375802
+   "tone": 2902652
   },
   {
    "id": "dishStrut",
@@ -1453,7 +1573,7 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "cast": "none"
    },
@@ -1477,7 +1597,7 @@
     "of": "dome"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1558,7 +1678,7 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "cast": "none"
    },
@@ -1884,7 +2004,7 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "cast": "none"
    },
@@ -2210,7 +2330,7 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "cast": "none"
    },
@@ -2618,7 +2738,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -2645,7 +2765,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -2819,7 +2939,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -2846,7 +2966,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -2873,7 +2993,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -2953,7 +3073,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -2980,7 +3100,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -3034,7 +3154,7 @@
     "pitch": 75
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r8",
     "body": 2,
     "pattern": {
      "cell": 0.045,
@@ -3329,7 +3449,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3337,7 +3457,7 @@
     },
     "cast": "form"
    },
-   "tone": 2375802,
+   "tone": 2902652,
    "group": "consoles"
   },
   {
@@ -3380,7 +3500,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3388,7 +3508,7 @@
     },
     "cast": "form"
    },
-   "tone": 2375802,
+   "tone": 2902652,
    "group": "consoles"
   },
   {
@@ -3431,7 +3551,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3439,7 +3559,7 @@
     },
     "cast": "form"
    },
-   "tone": 2375802,
+   "tone": 2902652,
    "group": "consoles"
   },
   {
@@ -3527,7 +3647,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "emis": 92,
     "light": {
@@ -3535,7 +3655,7 @@
     },
     "cast": "none"
    },
-   "tone": 2375802
+   "tone": 2902652
   },
   {
    "id": "tankGravel",
@@ -3756,11 +3876,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "cast": "form"
    },
-   "tone": 2375802
+   "tone": 2902652
   },
   {
    "id": "floor",
@@ -3943,11 +4063,11 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r6",
     "body": 2,
     "cast": "none"
    },
-   "tone": 2375802
+   "tone": 2902652
   },
   {
    "id": "post0",
@@ -4311,11 +4431,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r7",
+    "ramp": "r6",
     "body": 2,
     "cast": "none"
    },
-   "tone": 5991046
+   "tone": 2902652
   }
  ],
  "light": {

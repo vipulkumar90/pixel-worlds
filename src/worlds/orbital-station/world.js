@@ -243,11 +243,7 @@ function scene(app) {
       life.add(createBlades({ x: 208, y: 92 + i * 50 + 12, w: 186, preset: 'sprouts', colors: VINE, plane: rear, seed: 31 + i }));
     }
     life.add(createRotor({ x: 368, y: 168, r: 24, blades: 4, speed: 2.4, preset: 'wheel', colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
-    life.add(createCloudDrift({ x: 0, y: 40, w: B.layerBox.planet[0], h: 420, count: 14, speed: 7, kind: 'wisp', size: [120, 260], colors: [0x1a4a78, 0x2c6aa0, 0x4a8cc4], plane: planeOf('planet') }));
-    const tug = life.add(createDrifter({ x: 120, y: 190, dx: 380, speed: 5, mode: 'ping', shape: 'hull', w: 34, h: 9, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
-    life.add(createRotor({ x: 477, y: 44, r: 26, blades: 2, speed: 0.7, preset: 'wheel', colors: [BOT[1], BOT[2], BOT[3]], plane: planeOf('truss') }));
-    life.add(createDrifter({ x: 60, y: 120, dx: 420, speed: 9, mode: 'ping', shape: 'hull', w: 56, h: 12, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss') }));
-    life.add(createDrifter({ x: 400, y: 214, dx: 380, speed: 6, mode: 'ping', shape: 'hull', w: 40, h: 10, colors: [BOT[1], BOT[2], BOT[3]], plane: planeOf('truss') }));
+    const tug = life.add(createDrifter({ x: 120, y: 190, dx: 380, speed: 5, mode: 'ping', shape: 'hull', w: 34, h: 9, colors: [BOT[0], BOT[1], BOT[2]], plane: planeOf('truss'), }));
     life.add(createDrifter({ x: 20, y: 60, dx: 330, speed: 8, mode: 'ping', shape: 'hull', w: 70, h: 16, colors: [CABLE[2], BOT[1], BOT[2]], plane: rear }));
     tug.carry(createRotor({ r: 3, preset: 'prop', colors: [BOT[2], BOT[1], BOT[3]] }), 10, -6);
     // steam vents on a clock (offsets keep them apart); each vent also owns a burst jet for the tap
@@ -286,6 +282,33 @@ function scene(app) {
     const plate = { w, h, d };
     clock = createToneClock(planetBuf, [{ plate, colors: day }, { plate, colors: dark }], { sweep: 0.9, dir: 'right' });
     citySw = null;
+  }
+  /** far-plane movers drawn by hand in the far planes' own parallax (kits on a plane did not show): cloud wisps on the planet,
+   *  station traffic with nav lights and the dish beacon on the truss */
+  function drawFar(r) {
+    const cx = camera.x, T = r.time, zOf = (n) => B.stack.layers.find((l) => l.name === n).z, pz = 0.6, tz = 0.58;
+    const stP = makeStyle({ z: pz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
+    const stT = makeStyle({ z: tz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
+    const stE = makeStyle({ z: tz - 0.004, occ: 0, emis: 140, emisGI: null, outline: null, shade: 'flat' });
+    const px = cx * 0.65;                        // planet plane: world x = layer x + cam * (1 - parallax)
+    r.batch.style(stP);
+    for (let i = 0; i < 7; i++) {
+      const w = 50 + (i * 37) % 50, sp = 3 + (i % 4) * 1.6, span = 340 - w;
+      const lx = 295 + ((i * 131 + T * sp) % span), y = 100 + ((i * 29) % 75), t = (T * 0.1 + i) % 1;
+      const x = Math.round(lx + px);
+      r.batch.rect(x + 10, y, w - 20, 4, 0x2c6aa0); r.batch.rect(x, y + 4, w, 5, 0x4a8cc4); r.batch.rect(x + 14, y + 9, w - 30, 3, 0x1a4a78);
+      if (t < 0) break;
+    }
+    const tx = cx * 0.4;
+    r.batch.style(stT);
+    for (let i = 0; i < 2; i++) {
+      const w = 44 - i * 14, span = 340 - w, lx = 365 + ((i * 110 + T * (i ? 9 : 11)) % span);
+      const x = Math.round(lx + tx), y = i ? 160 : 70;
+      r.batch.rect(x, y, w, 7, BOT[1]); r.batch.rect(x + 4, y - 3, w - 14, 3, BOT[2]); r.batch.rect(x + w - 6, y + 7, 8, 3, BOT[0]);
+      r.batch.style(stE); r.batch.rect(x + (Math.floor(T * 2 + i) % 2 ? 0 : w - 2), y + 2, 2, 2, i ? 0xff6a20 : 0x6dff9a); r.batch.style(stT);
+    }
+    r.batch.style(stE);
+    if (Math.floor(T * 1.2) % 2) r.batch.rect(Math.round(477 + tx), 44, 3, 3, 0xff4040);
   }
   function planetTick(r) {
     if (!clock) return;
@@ -366,6 +389,7 @@ function scene(app) {
     time(t) { for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); },
     render(r) {
       planetTick(r);
+      drawFar(r);
       life.draw(r.batch, 0, r.camera);
       // station crew and machines
       crew.draw(r, poke);
@@ -396,13 +420,13 @@ function scene(app) {
       // slow searchlights over the far planes: light that crosses them, in their own layer px
       const T = r.time;
       r.addLight({ name: 'sweepRear', x: 210 + Math.sin(T * 0.21) * 170, y: 150, layer: 'rear', color: hexToLinear(0xbfffe0), radius: S.px(120), kind: 'point', soft: true, intensity: 0.55 });
-      r.addLight({ name: 'sweepTruss', x: 470 + Math.sin(T * 0.17 + 1) * 130, y: 110, layer: 'truss', color: hexToLinear(0xdff0ff), radius: S.px(110), kind: 'point', soft: true, intensity: 0.6 });
+      r.addLight({ name: 'sweepTruss', x: 470 + Math.sin(T * 0.17 + 1) * 130, y: 110, layer: 'truss', color: hexToLinear(0xdff0ff), radius: S.px(170), kind: 'point', soft: true, intensity: 0.8 });
       r.addLight({ name: 'sweepPlanet', x: 400 + Math.sin(T * 0.13 + 2) * 230, y: 230, layer: 'planet', color: hexToLinear(0xcfe4ff), radius: S.px(150), kind: 'point', soft: true, intensity: 0.5 * (1 - (app.__night ?? 0)) });
       // the drone's lamp and the bot's headlamp
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });
       r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0xdff6ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.8 : 0.28 });
     },
-    inspect: () => ({ warnings: [...B.warnings, ...(life?.warnings ?? [])], lamps: LIGHTS.length, weather, cam: camera.x, shutter, nightPx, shutterGoal, ptr: [app.input.pointer.x, app.input.pointer.y, ptr.down, ptr.moved, hits], life: { ...(life?.stats ?? {}) } }),
+    inspect: () => ({ pz: B.stack.planes.map((p) => [p.name, p.z]), warnings: [...B.warnings, ...(life?.warnings ?? [])], lamps: LIGHTS.length, weather, cam: camera.x, shutter, nightPx, shutterGoal, ptr: [app.input.pointer.x, app.input.pointer.y, ptr.down, ptr.moved, hits], life: { ...(life?.stats ?? {}) } }),
     boxes: () => [
       { name: 'crew', x: crew?.x - 12, y: crew?.y - 48, w: 26, h: 50 },
       { name: 'bot', x: bot ? bot.s.x - 14 : 0, y: bot ? bot.s.y - 36 : 0, w: 30, h: 38 },

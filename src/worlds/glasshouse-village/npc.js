@@ -10,7 +10,7 @@ export const SHIRT = rampFrom([0x4a3a2c, 0x8a6a4c, 0xd0b48c, 0xf2e2c0], 4);
 export const TROUSER = rampFrom([0x2a2c3c, 0x4a4e66, 0x7a82a0], 3);
 export const HAIR = rampFrom([0x1a1210, 0x4a3022, 0x8a6038], 3);
 export const COATC = rampFrom([0x4a2030, 0x8a3a4c, 0xd0687a, 0xf09aa0], 4);
-export const TABBY = rampFrom([0x4a2c18, 0xb06a30, 0xf0a850, 0xfff0c8], 4);
+export const TABBY = rampFrom([0x5a3418, 0xc88040, 0xffc070, 0xfff4d8], 4);
 export const ALL_RAMPS = [SKIN, APRON, SHIRT, TROUSER, HAIR, COATC, TABBY];
 
 const smooth = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -35,15 +35,15 @@ function along(pts, u) {
  */
 export function createNpcs(deps) {
   const { ps, EM } = deps;
-  const garden = createBiped({ H: 44, head: 0.27, skin: SKIN, top: COATC, legs: TROUSER, hair: HAIR, over: SHIRT, overSpan: 0.5, belt: true, outline: 0xf0e0c0, name: 'gardener', z: Z.ACTOR, face: true });
-  const kid = createBiped({ H: 28, head: 0.34, skin: SKIN, top: APRON, legs: TROUSER, hair: HAIR, hairLen: 0.15, outline: 0xf0e0c0, name: 'child', z: Z.ACTOR, face: true });
+  const garden = createBiped({ H: 44, head: 0.31, skin: SKIN, top: APRON, legs: TROUSER, hair: HAIR, over: SHIRT, overSpan: 0.5, belt: true, outline: 0xf0e0c0, name: 'gardener', z: Z.ACTOR, face: true });
+  const kid = createBiped({ H: 32, head: 0.34, skin: SKIN, top: COATC, legs: TROUSER, hair: HAIR, hairLen: 0.15, outline: 0xf0e0c0, name: 'child', z: Z.ACTOR, face: true });
   const cat = createQuadruped({ L: 26, legs: 0.36, snout: 0.35, headSize: 0.22, tailLen: 0.55, ears: 'up', coat: TABBY, belly: TABBY, dark: TABBY, outline: 0xf0e0c0, name: 'cat', z: Z.ACTOR });
   // --- gardener: a 24 s round at the bed (feet y 296): water, step, prune, step back
   const G = { x: 150, y: 300, face: 1, phase: 0, mode: 'water', hold: 0, stream: 0 };
   const GX0 = 150, GX1 = 236;
   // --- child: ping-pong on the path spine (scene px), 50 s round with a rest at each end
-  const SPINE = [[690, 318], [596, 310], [474, 288], [462, 262], [512, 246]];
-  const K = { x: 672, y: 358, face: -1, phase: 0, moving: false, last: 0 };
+  const SPINE = [[640, 300], [580, 296], [500, 284], [466, 262], [512, 246]];
+  const K = { x: 640, y: 300, face: -1, phase: 0, moving: false, last: 0 };
   // --- cat
   const SPOTS = [[330, 278], [420, 330], [760, 262], [820, 340], [250, 330]];
   const C = { x: 330, y: 278, face: 1, spot: 0, tx: 330, ty: 278, phase: 0, mode: /** @type {'sit'|'lie'|'curl'|'walk'|'run'} */ ('sit'), wait: 4, run: 0, blinkT: 0, last: -1 };

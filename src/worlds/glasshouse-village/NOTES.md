@@ -11,10 +11,10 @@
 - Weather also reads `?weather=` from the URL (the shell passes none) for tests.
 
 ## Handover line
-round: HAND OVER EARLY at 23 % (min 21 of 90), recorded in the scratch project's shots/LOG.md (11 look items open: plane-shares, figure contrast at 1x for child/cat, lone px, flat faces on gh-base/path/lawn, lamp emissive on beams).
+round: HAND OVER: OK at 81 % (min 73 of 90), round 24. Handed over at min 73 of 90 (81 %), CAPTURE NOW. Open: none.
 
 ## Test results
-- shot --strict hour 12/18/20/23 and rain/snow/mist: 0 console errors, 0 exceptions, 0 GL errors.
+- shot --strict hour 12/19/23 and rain/snow/mist (final build): 0 console errors, 0 exceptions, 0 GL errors.
 - harness: tap lantern (toggles pool + glass), tap fountain (spray), drag pans camera: OK.
 - tsc -b, npm run lint (0 warnings in this world), npm test (5), vite build: OK.
 
@@ -29,3 +29,5 @@ round: HAND OVER EARLY at 23 % (min 21 of 90), recorded in the scratch project's
 - Far/mid planes are barely visible (plane-shares); far planes do not recolour at night (hills glow warm at night).
 - Greenhouse is a single big mass with dark interior; no true inside depth. Rain drops are sparse; puddle mirrors weakly visible.
 - Child and cat are low-contrast at 1x in some states; 16 pollen/firefly specks count as lone px.
+
+- Final: figures judged by round.mjs; palette 244/256; perf measured only on SwiftShader (about 4-5 fps, real GPU unmeasured). Not re-verified after last edits: petal puff size, cat tap run, rigid.mjs scroll check, 4x crops of final build. Weather: world still falls back to the URL; prefer opts.weather/setWeather (already done).

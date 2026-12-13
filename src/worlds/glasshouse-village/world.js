@@ -57,7 +57,7 @@ const LIGHTS = B.lamps.filter((l) => l.layer === B.layerOf.play).map((l, i) => {
     const b = B.layerOf[s.plane] === l.layer && !s.figure && planShapeBox(s.shape), u = b && l.x / w - b[0], v = b && l.y / h - b[1];
     if (b && u >= 0 && u <= b[2] && v >= 0 && v <= b[3]) on[/light|opening/.test(s.role) ? 0 : 1]++;
   }
-  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : {}) };
+  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.14 } : {}) };
 });
 const LANTERN_CENTERS = SHAPES.filter((s) => /^lantern-/.test(s.id)).map((s) => { const b = /** @type {number[]} */ (planShapeBox(s.shape)); return [(b[0] + b[2] / 2) * SCENE_W, (b[1] + b[3] / 2) * H]; });
 const LANTERN_LAMPS = LIGHTS.filter((l) => LANTERN_CENTERS.some((c) => Math.hypot(c[0] - l.x, c[1] - l.y) < 14));   // the post lanterns (hotspot: toggle)
@@ -298,7 +298,7 @@ const day = ENV;
 const night = nightEnv(day);
 { // the plane fog colours (nested under fog.layers) are not tinted by nightEnv: pull them to night too
   const fl = /** @type {any} */ (night).fog?.layers;
-  if (fl) for (const k of Object.keys(fl)) if (Array.isArray(fl[k].color)) fl[k].color = fl[k].color.map((/** @type {number} */ c, /** @type {number} */ i) => c * [0.16, 0.22, 0.42][i]);
+  if (fl) for (const k of Object.keys(fl)) if (Array.isArray(fl[k].color)) fl[k].color = fl[k].color.map((/** @type {number} */ c, /** @type {number} */ i) => c * [0.09, 0.12, 0.26][i]);
 }
 const env = blendEnv({}, day, night, 0);
 /** @type {any} */ let ENV_PATCH = null;

@@ -4,6 +4,7 @@
 // wind; pollen drifts by day, fireflies at dusk; rain, snow and mist each change the whole scene.
 // Drag / swipe / arrow keys to pan. Tap the fountain, the lanterns, the cat or the flower bed.
 import plan from './plan.json' with { type: 'json' };
+import { createGlassAudio } from './audio.js';
 import { createApp, setFrame, withUrlEnv, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createWarp, planShapeBox, blendEnv, makeStyle, Z,
   shapeOf, formOf, materialOf, paintSurface, Plate, skyGradient, cloudField, rampFrom, createToneClock,
@@ -168,6 +169,7 @@ const scene = (/** @type {any} */ app) => {
       if (WT.mist < 0.5 && WX.mist < 0.05 && M.mist.length) { for (const k of M.mist) M.life.remove(k); M.mist.length = 0; }
       applyEnv();
       npcs.update(dt, t);
+      SND?.update(dt, { nightK, WX, snow: snowAcc, g: npcs.gardener, k: npcs.child, camX: CAM.x });
       M.life.update(dt, CAM);
       M.ps.update(dt, M.col, M.wind.sample);
     },
@@ -315,6 +317,7 @@ function applyEnv() {
   void ENV_PATCH;
 }
 
+/** @type {any} */ let SND = null;
 export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) {
   let paused = false;
   const apply = (/** @type {number} */ hour) => { skyU = hourToSky(hour); nightK = hourToNight(hour); };
@@ -325,7 +328,9 @@ export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) 
   };
   setW(opts.weather ?? 'clear');   // the shell owns ?weather= and validates it
   if (weather !== 'clear') for (const k of /** @type {const} */ (['rain', 'snow', 'mist'])) WX[k] = WT[k];
-  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
+  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main', audio: { manifest: {}, storageKey: 'gh.audio' } });
+  const sound = createGlassAudio(app);
+  SND = sound;
   app.renderer.setEnvironment(env);
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
   const px = /** @type {any} */ (globalThis).__px;
@@ -360,24 +365,25 @@ export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) 
   const hit = (/** @type {number[]} */ b, /** @type {number} */ x, /** @type {number} */ y, pad = 0) => x >= b[0] - pad && x <= b[0] + b[2] + pad && y >= b[1] - pad && y <= b[1] + b[3] + pad;
   function tap(/** @type {number} */ x, /** @type {number} */ y) {
     const ev = app.events;
-    for (let i = 0; i < LANTERN_BOX.length; i++) if (hit(LANTERN_BOX[i], x, y, 6)) { lanternOn[i] ^= 1; lanternK[i] = lanternOn[i]; relight(); return; }
-    if (hit(HOT.fountain, x, y)) { ev.emit('splash', { x: HOT.fountain[0] + HOT.fountain[2] / 2, y: HOT.fountain[1] + 40 }); return; }
+    for (let i = 0; i < LANTERN_BOX.length; i++) if (hit(LANTERN_BOX[i], x, y, 6)) { lanternOn[i] ^= 1; lanternK[i] = lanternOn[i]; relight(); SND?.lantern(!!lanternOn[i]); return; }
+    if (hit(HOT.fountain, x, y)) { SND?.fountain(); ev.emit('splash', { x: HOT.fountain[0] + HOT.fountain[2] / 2, y: HOT.fountain[1] + 40 }); return; }
     if (hit(HOT.bed, x, y)) { ev.emit('petals', { x, y: Math.min(y, HOT.bed[1] + 14) }); return; }
     if (CATBOX(x, y)) return;
   }
   const CATBOX = (/** @type {number} */ x, /** @type {number} */ y) => {
     const n = M && M.npcsRef; if (!n) return false;
-    const c = n.cat; if (Math.abs(x - c.x) < 20 && y > c.y - 24 && y < c.y + 8) { n.tapCat(); return true; }
+    const c = n.cat; if (Math.abs(x - c.x) < 20 && y > c.y - 24 && y < c.y + 8) { n.tapCat(); SND?.meow(); return true; }
     return false;
   };
   app.start();
   return {
     size: [W, H],
     setTime(hour) { apply(hour); relight(); },
+    setMuted(m) { sound.setMuted(m); },
     setWeather(w) { setW(w); },
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); app.renderer?.dispose?.(); },
+    destroy() { SND = null; sound.dispose(); app.stop(); app.renderer?.dispose?.(); },
   };
 }

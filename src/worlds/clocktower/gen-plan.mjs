@@ -19,12 +19,24 @@ const RAMPS = {
 };
 const shapes = [], motion = [], lamps = [], regions = [];
 const f = (n, d) => +(n / d).toFixed(5);
-const FX = (x) => f(x, W), FY = (y) => f(y, H);
-const poly = (pts) => ({ outline: pts.map(([x, y]) => [FX(x), FY(y)]) });
-const box = (x, y, w, h, kind) => ({ box: [FX(x), FY(y), f(w, W), f(h, H)], ...(kind ? { kind } : {}) });
+const FY = (y) => f(y, H);
+// layer widths: the scene is SW px wide; a plane with parallax p is W + (SW - W) * p wide. Shapes are authored in px of that layer;
+// x >= FULL means the layer's right edge.
+const SW = 1152;
+const LW = { fore: 1203.2, play: SW, gearsF: 1024, gearsM: 960, face: 896, frame: 832, back: 736, sky: 665.6 };
+const FULL = 640.001;   // authored x === FULL means 'to the layer's right edge'
+const cvx = (x, p) => (Math.abs(x - FULL) < 0.0005 ? LW[p] : x) / LW[p];
+const poly = (pts) => ({ outline: pts, px: 1 });
+const box = (x, y, w, h, kind) => ({ box: [x, y, w, h], px: 1, ...(kind ? { kind } : {}) });
 const ell = (cx, cy, rx, ry) => box(cx - rx, cy - ry, rx * 2, ry * 2, 'ellipse');
 const mat = (ramp, body, extra = {}) => ({ ramp, body, ...extra });
-const add = (id, plane, shape, form, material, o = {}) => shapes.push({ id, plane, shape, form, material, ...o });
+const add = (id, plane, shape, form, material, o = {}) => {
+  if (shape.px) {
+    if (shape.outline) shape = { outline: shape.outline.map(([x, y]) => [+cvx(x, plane).toFixed(5), FY(y)]) };
+    else { const [x, y, w, h] = shape.box, x0 = cvx(x, plane), x1 = cvx(x + w, plane); shape = { box: [+x0.toFixed(5), FY(y), +(x1 - x0).toFixed(5), f(h, H)], ...(shape.kind ? { kind: shape.kind } : {}) }; }
+  }
+  shapes.push({ id, plane, shape, form, material, ...o });
+};
 const pat = (kind, cell) => ({ kind, cell: f(cell, 360) });
 
 /** a stroke of width w as a quad */
@@ -48,8 +60,10 @@ function ring(cx, cy, rOut, rIn, teeth = 0, tooth = 0, rot = 0) {
 }
 
 // ---------------------------------------------------------------- the back wall, with real holes for the sky
+const archHole = (x0, x1, y1, ya, r) => { const p = [], cx = (x0 + x1) / 2; p.push([x0, y1], [x0, ya]); for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI; p.push([cx + Math.cos(a) * r, ya + Math.sin(a) * r]); } p.push([x1, y1]); return p; };
 const holes = [
   { sx: 60, pts: (() => { const p = [], x0 = 36, x1 = 84, y1 = 118, ya = 52; p.push([x0, y1], [x0, ya]); for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI; p.push([60 + Math.cos(a) * 24, ya + Math.sin(a) * 24 * 1.0]); } p.push([x1, y1]); return p; })(), top: 26 },
+  { sx: 686, pts: archHole(650, 722, 250, 100, 36), top: 62 },
 ];
 // notch cut from the top edge down into each hole (zero-width slit)
 function wallOutline() {
@@ -59,32 +73,33 @@ function wallOutline() {
     const pts = h.pts.slice().sort(() => 0);
     out.push(...pts.slice().reverse(), [h.sx, h.top]);
   }
-  out.push([W, 0], [W, H], [0, H]);
+  out.push([FULL, 0], [FULL, H], [0, H]);
   return out;
 }
 add('wall', 'back', poly(wallOutline()), { kind: 'relief', ridged: { along: 'v', period: 0.025, profile: 'step' }, facet: { cell: 0.06 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
 // brick arch and a lighter stone lintel round the open window
-add('wallArch', 'frame', poly((() => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 30, 52 + Math.sin(t) * 30]); } for (let i = 14; i >= 0; i--) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 24, 52 + Math.sin(t) * 24]); } return a; })()), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
+add('wallArch', 'back', poly((() => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 30, 52 + Math.sin(t) * 30]); } for (let i = 14; i >= 0; i--) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 24, 52 + Math.sin(t) * 24]); } return a; })()), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
 
 // two tall lit windows on the right wall (panes, soft lamps)
-for (const [i, x] of [[0, 566], [1, 592]]) {
-  add(`win${i}`, 'back', box(x, 62, 14, 54), { kind: 'flat' }, mat('pane', 2, { emis: 95, cast: 'none' }), { role: 'light' });
-  add(`winBar${i}`, 'frame', box(x + 6, 62, 2, 54), { kind: 'flat' }, mat('ink', 1, { cast: 'none' }));
-  add(`winSill${i}`, 'frame', box(x - 2, 116, 18, 4), { kind: 'flat' }, mat('stone', 3, { cast: 'none' }));
-  add(`winTop${i}`, 'frame', box(x - 2, 58, 18, 5), { kind: 'flat' }, mat('stone', 3, { cast: 'none' }));
+for (const [i, x, w, y0, h] of [[0, 566, 14, 62, 54], [1, 592, 11, 72, 44]]) {
+  add(`win${i}`, 'back', box(x, y0, w, h), { kind: 'flat' }, mat('pane', 2, { emis: 95, cast: 'none' }), { role: 'light' });
+  add(`winBar${i}`, 'back', box(x + w / 2 - 1, y0, 2, h), { kind: 'flat' }, mat('ink', 1, { cast: 'none' }));
+  add(`winSill${i}`, 'back', box(x - 2 - i * 3, y0 + h, w + 4 + i * 5, 4 + i), { kind: 'flat' }, mat('stone', 3, { cast: 'none' }));
+  add(`winTop${i}`, 'back', box(x - 2, y0 - 4 + i, w + 4, 5 - i), { kind: 'flat' }, mat('stone', 3, { cast: 'none' }));
 }
 
 // ---------------------------------------------------------------- frame plane: timbers and braces
 const beam = (id, x, y, w, h, plane = 'frame', body = 2) => add(id, plane, box(x, y, w, h), { kind: 'relief' }, mat('timber', body, { pattern: pat('boards', 6), wear: 0.4, cast: 'form' }));
-beam('beamTop', 0, 16, W, 14);
-beam('beamMid', 0, 266, W, 12);
+for (const [i, x0, x1, y, h] of [[0, 0, 212, 16, 14], [1, 206, 470, 15, 15], [2, 464, 702, 17, 13], [3, 696, FULL, 16, 14]]) beam('beamTop' + i, x0, y, x1 - x0, h);
+for (const [i, x0, x1, y, h] of [[0, 0, 304, 266, 12], [1, 298, 566, 267, 11], [2, 560, FULL, 266, 12]]) beam('beamMid' + i, x0, y, x1 - x0, h);
+for (const [i, x] of [[0, 204], [1, 462], [2, 694]]) add('plate' + i, 'frame', box(x, 15, 18, 17), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
 beam('postL', 12, 30, 16, 236);
 beam('postR', 612, 30, 16, 236);
 add('braceL', 'frame', poly([[28, 118], [28, 142], [92, 30], [66, 30]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
 add('braceR', 'frame', poly([[612, 118], [612, 142], [548, 30], [574, 30]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
-beam('yoke', 196, 60, 98, 9, 'frame', 3);
-beam('yokeP1', 198, 60, 8, 60, 'frame', 2);
-beam('yokeP2', 284, 60, 8, 60, 'frame', 2);
+beam('yoke', 196, 60, 98, 9, 'gearsF', 3);
+beam('yokeP1', 198, 60, 8, 60, 'gearsF', 2);
+beam('yokeP2', 284, 60, 8, 60, 'gearsF', 2);
 beam('trussA', 300, 30, 12, 12, 'frame');
 // iron straps / rivets on posts
 for (const [i, y] of [[0, 80], [1, 150], [2, 220]]) add(`strapL${i}`, 'frame', box(10, y, 20, 5), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
@@ -164,14 +179,14 @@ add('bellLip', 'gearsF', box(203, 118, 54, 5), { kind: 'round', of: 'cylinderX' 
 add('bellClapper', 'gearsF', ell(230, 126, 4, 4), { kind: 'round', of: 'sphere' }, mat('iron', 3, { cast: 'form' }));
 add('pendRod', 'gearsF', box(469, 216, 3, 72), { kind: 'flat' }, mat('iron', 3, { cast: 'form' }));
 add('pendBob', 'gearsF', ell(470, 296, 14, 14), { kind: 'round', of: 'sphere' }, mat('brass', 2, { cast: 'form', light: { gloss: 0.4 } }));
-add('pendHouse', 'frame', box(460, 208, 22, 10), { kind: 'relief' }, mat('iron', 2, { cast: 'form' }));
-add('leverArm', 'gearsF', poly(stroke(318, 296, 308, 262, 4)), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
-add('leverKnob', 'gearsF', ell(308, 260, 5, 5), { kind: 'round', of: 'sphere' }, mat('brass', 3, { cast: 'form' }));
+add('pendHouse', 'gearsF', box(460, 208, 22, 10), { kind: 'relief' }, mat('iron', 2, { cast: 'form' }));
+add('leverArm', 'play', poly(stroke(318, 296, 308, 262, 4)), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
+add('leverKnob', 'play', ell(308, 260, 5, 5), { kind: 'round', of: 'sphere' }, mat('brass', 3, { cast: 'form' }));
 motion.push({ shape: 'bell', op: 'cycle' }, { shape: 'pendBob', op: 'cycle' }, { shape: 'leverArm', op: 'cycle' });
 
 // ---------------------------------------------------------------- the play plane: floor, ladder, gallery, props
-add('floor', 'play', box(0, 304, W, 22), { kind: 'plane', pitch: 65, horizon: 0.0 }, mat('timber', 2, { pattern: pat('boards', 7), wear: 0.45, cast: 'slab' }), { role: 'mass' });
-add('floorEdge', 'play', box(0, 326, W, 8), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 8), cast: 'form' }));
+add('floor', 'play', box(0, 304, FULL, 22), { kind: 'plane', pitch: 65, horizon: 0.0 }, mat('timber', 2, { pattern: pat('boards', 7), wear: 0.45, cast: 'slab' }), { role: 'mass' });
+add('floorEdge', 'play', box(0, 326, FULL, 8), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 8), cast: 'form' }));
 // ladder
 add('ladderRailL', 'play', box(146, 126, 3, 178), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
 add('ladderRailR', 'play', box(166, 126, 3, 178), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
@@ -206,7 +221,7 @@ add('pipeRun', 'gearsM', box(214, 280, 304, 12), { kind: 'round', of: 'cylinderX
 add('pipeJoint1', 'gearsM', box(300, 276, 8, 20), { kind: 'relief' }, mat('iron', 4, { cast: 'form' }));
 add('pipeJoint2', 'gearsM', box(420, 276, 8, 20), { kind: 'relief' }, mat('iron', 4, { cast: 'form' }));
 add('cornice', 'gearsM', box(214, 34, 306, 10), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 6), cast: 'form' }));
-add('plinth', 'gearsM', box(0, 296, W, 10), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 8), cast: 'form' }));
+add('plinth', 'gearsM', box(0, 296, FULL, 10), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 8), cast: 'form' }));
 add('ledgeL', 'gearsM', box(0, 296, 214, 3), { kind: 'flat' }, mat('stone', 4, { cast: 'form' }));
 
 // ---------------------------------------------------------------- lamps (bodies at emis 90-130, real lights)
@@ -214,17 +229,87 @@ const LAMP = (id, plane, x, y, r, radiusIn, color, cage) => LAMP0(id, plane, x, 
 const LAMP0 = (id, plane, x, y, r, radius, color, cage = true) => {
   add(id, plane, ell(x, y, r, r), { kind: 'round', of: 'sphere' }, mat('flame', 2, { emis: 115, cast: 'none' }), { role: 'light' });
   if (cage) add(`${id}Cage`, plane, box(x - r - 1, y - r - 2, r * 2 + 2, 2), { kind: 'flat' }, mat('iron', 2, { cast: 'none' }));
-  lamps.push({ x: FX(x), y: FY(y), plane, color: 0xffb060, radius: f(radius, 360) });
+  lamps.push({ x: +cvx(x, plane).toFixed(5), y: FY(y), plane, color: 0xffb060, radius: f(radius, 360) });
 };
 LAMP('lampLadder', 'play', 130, 150, 4, 70);
 LAMP('lampFloor', 'play', 268, 281, 3, 60);
 LAMP('lampHang', 'play', 330, 56, 4, 80);
-LAMP('lampGallery', 'play', 584, 120, 4, 70);
+LAMP('lampGallery', 'gearsF', 584, 120, 4, 70);
 LAMP('lampCrate', 'play', 546, 288, 3, 50);
 LAMP('lampBarrel', 'play', 38, 264, 3, 50);
-add('lampChain', 'frame', box(329, 30, 2, 22), { kind: 'flat' }, mat('iron', 3, { cast: 'none' }));
-lamps.push({ x: FX(CX), y: FY(CY), plane: 'face', color: 0xff9a48, radius: f(210, 360) });
-for (const x of [573, 599]) lamps.push({ x: FX(x), y: FY(90), plane: 'back', color: 0xffa070, radius: f(60, 360) });
+
+// ================================================================ the second half (x 640 .. 1152)
+{ // town window: stone arch, jambs, sill and bars round the second hole (back plane)
+  const cx = 686, ya = 100, arc = (rr) => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([cx + Math.cos(t) * rr, ya + Math.sin(t) * rr]); } return a; };
+  add('townArch', 'back', poly([...arc(45), ...arc(36).reverse()]), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
+  add('townJambL', 'back', box(642, ya, 8, 150), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 8), cast: 'none' }));
+  add('townJambR', 'back', box(722, ya, 9, 150), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 8), cast: 'none' }));
+  add('townSill', 'back', box(636, 250, 100, 8), { kind: 'relief' }, mat('stone', 4, { cast: 'form' }));
+  add('townBarV', 'back', box(684, 64, 4, 186), { kind: 'relief' }, mat('iron', 2, { cast: 'form' }));
+  add('townBarH1', 'back', box(650, 148, 72, 3), { kind: 'relief' }, mat('iron', 2, { cast: 'form' }));
+  add('townBarH2', 'back', box(650, 198, 72, 3), { kind: 'relief' }, mat('iron', 2, { cast: 'form' }));
+}
+// stair and landing (play)
+for (let k = 0; k < 8; k++) add('step' + k, 'play', box(668 + k * 14, 304 - 14 * (k + 1), 14, 14 * (k + 1)), { kind: 'relief' }, mat('timber', 2 + (k % 2), { pattern: pat('boards', 6), cast: 'form' }), { group: 'step' });
+add('stairRail', 'play', poly(stroke(668, 284, 780, 160, 3)), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
+add('landing', 'play', box(780, 188, 162, 8), { kind: 'plane', pitch: 70 }, mat('timber', 3, { pattern: pat('boards', 6), cast: 'slab' }));
+add('landingFascia', 'play', box(780, 196, 162, 6), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+add('landColA', 'play', box(790, 202, 10, 102), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
+add('landColB', 'play', box(924, 202, 12, 102), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
+add('landBrace', 'play', poly([[800, 232], [800, 246], [836, 202], [822, 202]]), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+add('landRailTop', 'play', box(780, 160, 162, 3), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
+add('landRailMid', 'play', box(780, 174, 162, 2), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+for (const [i, x] of [[0, 782], [1, 828], [2, 884], [3, 936]]) add('landPost' + i, 'play', box(x, 160, 4, 28), { kind: 'round', of: 'cylinder' }, mat('timber', 3, { cast: 'form' }), { group: 'lpost' });
+// workbench with a pegboard of tools
+add('pegboard', 'play', box(962, 184, 136, 62), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 6), wear: 0.3, cast: 'form' }));
+add('benchTop', 'play', box(952, 262, 150, 9), { kind: 'relief' }, mat('timber', 3, { pattern: pat('boards', 7), cast: 'form' }));
+add('benchLegA', 'play', box(958, 271, 8, 33), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+add('benchLegB', 'play', box(1088, 271, 8, 33), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+add('benchShelf', 'play', box(966, 288, 122, 4), { kind: 'relief' }, mat('timber', 2, { cast: 'form' }));
+add('hammerH', 'play', poly(stroke(978, 196, 978, 224, 3)), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
+add('hammerHead', 'play', box(970, 194, 16, 7), { kind: 'relief' }, mat('iron', 4, { cast: 'form' }));
+add('sawBlade', 'play', poly([[1000, 196], [1034, 196], [1034, 210], [1000, 222]]), { kind: 'relief' }, mat('iron', 4, { pattern: pat('marks', 3), cast: 'form' }));
+add('sawGrip', 'play', box(1034, 194, 9, 18), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
+add('pliersA', 'play', poly(stroke(1052, 196, 1057, 228, 3)), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
+add('pliersB', 'play', poly(stroke(1062, 196, 1057, 228, 3)), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
+add('wrenchShaft', 'play', poly(stroke(1076, 202, 1076, 236, 5)), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
+add('wrenchHead', 'play', ell(1076, 199, 7, 7), { kind: 'round', of: 'dome' }, mat('iron', 4, { cast: 'form' }));
+add('spanner', 'play', poly(stroke(1090, 204, 1090, 238, 3)), { kind: 'relief' }, mat('brass', 2, { cast: 'form' }));
+add('benchGear', 'play', poly(ring(1066, 256, 11, 4, 11, 3)), { kind: 'plane', pitch: 80 }, mat('brass', 3, { cast: 'form' }));
+add('lens', 'play', poly(ring(1018, 254, 9, 6)), { kind: 'relief' }, mat('brass', 3, { cast: 'form', light: { gloss: 0.4 } }));
+add('lensHandle', 'play', poly(stroke(1024, 260, 1034, 270, 3)), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
+add('vise', 'play', box(1080, 248, 16, 14), { kind: 'relief' }, mat('iron', 3, { cast: 'form' }));
+add('viseJaw', 'play', box(1076, 250, 5, 10), { kind: 'relief' }, mat('iron', 4, { cast: 'form' }));
+add('oilCan2', 'play', poly([[1036, 262], [1036, 252], [1041, 247], [1046, 252], [1046, 262]]), { kind: 'round', of: 'cylinder' }, mat('brass', 2, { cast: 'form', light: { gloss: 0.4 } }));
+add('crateC', 'play', box(1106, 270, 34, 34), { kind: 'relief' }, mat('timber', 3, { pattern: pat('boards', 5), cast: 'form' }));
+add('crateD', 'play', box(1112, 244, 24, 26), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 5), cast: 'form' }));
+add('ropeCoil', 'play', ell(702, 298, 13, 6), { kind: 'round', of: 'cylinderX' }, mat('rope', 2, { pattern: pat('weave', 3), cast: 'form' }));
+add('endPier', 'play', box(1142, 30, 10, 274), { kind: 'relief' }, mat('stone', 2, { pattern: pat('courses', 9), cast: 'form' }));
+// lamps of the second half
+LAMP('lampBench', 'play', 990, 254, 3, 70);
+LAMP('lampLantern', 'play', 726, 118, 5, 80);
+add('lanternChain', 'play', box(725, 28, 2, 86), { kind: 'flat' }, mat('iron', 3, { cast: 'none' }));
+motion.push({ shape: 'lanternChain', op: 'warp', field: 'wind', amp: 0.012 });
+add('lanternDim', 'play', ell(1018, 150, 5, 5), { kind: 'round', of: 'sphere' }, mat('flame', 1, { emis: 70, cast: 'none' }), { role: 'light' });
+add('lanternDimChain', 'play', box(1017, 28, 2, 118), { kind: 'flat' }, mat('iron', 3, { cast: 'none' }));
+motion.push({ shape: 'lanternDimChain', op: 'warp', field: 'wind', amp: 0.012 });
+// frame plane: post, brace and a second banner
+beam('postR2', 790, 30, 16, 236);
+add('braceR2', 'frame', poly([[790, 118], [790, 142], [726, 30], [752, 30]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
+add('banner2', 'frame', poly([[600, 30], [626, 30], [626, 96], [613, 84], [600, 98]]), { kind: 'relief' }, mat('brick', 3, { pattern: pat('weave', 4), cast: 'form' }));
+add('banner2Bar', 'frame', box(596, 28, 34, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
+motion.push({ shape: 'banner2', op: 'warp', field: 'wind', amp: 0.014 });
+for (const [i, y] of [[0, 80], [1, 150], [2, 220]]) add('strapR2' + i, 'frame', box(788, y, 20, 5), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
+// the second gear train
+gear('g9', 'gearsM', 700, 150, 76, 26, 8, 6, 11, 14, 'brass', 2);
+gear('g10', 'gearsM', 822, 176, 50, 17, 6, 6, 8, 9, 'iron', 3);
+gear('g11', 'gearsM', 912, 118, 30, 11, 5, 4, 5, 6, 'brass', 2);
+gear('g12', 'gearsF', 770, 250, 40, 15, 6, 5, 6, 7, 'brass', 2);
+gear('g13', 'gearsF', 846, 236, 34, 13, 5, 4, 5, 6, 'iron', 3);
+add('driveShaft', 'gearsF', box(600, 232, 420, 6), { kind: 'round', of: 'cylinderX' }, mat('iron', 3, { cast: 'form' }));
+add('lampChain', 'play', box(329, 30, 2, 22), { kind: 'flat' }, mat('iron', 3, { cast: 'none' }));
+lamps.push({ x: +cvx(CX, 'face').toFixed(5), y: FY(CY), plane: 'face', color: 0xff9a48, radius: f(210, 360) });
+for (const x of [573, 599]) lamps.push({ x: +cvx(x, 'back').toFixed(5), y: FY(90), plane: 'back', color: 0xffa070, radius: f(60, 360) });
 
 add('banner', 'frame', poly([[150, 30], [178, 30], [178, 84], [164, 74], [150, 86]]), { kind: 'relief' }, mat('brick', 4, { pattern: pat('weave', 4), cast: 'form' }));
 add('bannerBar', 'frame', box(146, 28, 36, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
@@ -234,10 +319,10 @@ for (const [i, x, y, n] of [[0, 420, 31, 40], [1, 520, 31, 56], [2, 250, 31, 20]
 motion.push({ shape: 'lampChain', op: 'warp', field: 'wind', amp: 0.01 });
 
 // ---------------------------------------------------------------- the near plane: dark framing in 3 tones
-add('foreTop', 'fore', box(0, 0, W, 16), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));
+add('foreTop', 'fore', box(0, 0, FULL, 16), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));
 add('foreL', 'fore', box(0, 0, 18, H), { kind: 'relief' }, mat('timber', 0, { pattern: pat('boards', 7), cast: 'none' }));
-add('foreR', 'fore', box(626, 0, 14, H), { kind: 'relief' }, mat('timber', 0, { pattern: pat('boards', 7), cast: 'none' }));
-add('foreBase', 'fore', poly([[0, 338], [90, 336], [150, 342], [260, 338], [360, 344], [470, 338], [560, 342], [640, 336], [640, 360], [0, 360]]), { kind: 'relief' }, mat('stone', 0, { pattern: pat('courses', 10), cast: 'none' }));
+add('foreR', 'fore', box(626, 0, 10, H), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));
+add('foreBase', 'fore', poly([[0, 338], [90, 336], [150, 342], [260, 338], [360, 344], [470, 338], [560, 342], [FULL, 336], [FULL, 360], [0, 360]]), { kind: 'relief' }, mat('stone', 0, { pattern: pat('courses', 10), cast: 'none' }));
 // cobwebs: radial strokes and drooping arcs in the two top corners
 function web(id, ox, oy, dir) {
   const R = 54, n = 5;
@@ -251,21 +336,18 @@ function web(id, ox, oy, dir) {
 }
 web('webL', 18, 16, 1);
 web('webR', 626, 16, -1);
+add('foreEnd', 'fore', box(1189.2, 0, 14, H), { kind: 'relief' }, mat('timber', 0, { pattern: pat('boards', 7), cast: 'none' }));
 add('rope', 'fore', box(230, 16, 3, 214), { kind: 'relief' }, mat('rope', 2, { pattern: pat('weave', 3), cast: 'none' }));
 motion.push({ shape: 'rope', op: 'warp', field: 'wind', amp: 0.01 });
 
 // ---------------------------------------------------------------- the sky (seen through the open arch window)
-add('sky', 'sky', box(0, 0, W, H), { kind: 'flat' }, mat('sky', 3, {}));
+add('sky', 'sky', box(0, 0, FULL, H), { kind: 'flat' }, mat('sky', 3, {}));
 
-regions.push(
-  { name: 'face', box: [FX(CX - 100), FY(CY - 100), f(200, W), f(200, H)], shape: 'faceDisc' },
-  { name: 'gear1', box: [FX(26), FY(104), f(184, W), f(184, H)], shape: 'g1Rim' },
-  { name: 'wall', box: [0, 0.8, 0.15, 0.1], shape: 'wall' },
-  { name: 'floor', box: [0, FY(304), 1, f(22, H)], shape: 'floor' },
-);
+const bb = (sh) => { if (sh.shape.box) return sh.shape.box; const xs = sh.shape.outline.map((p) => p[0]), ys = sh.shape.outline.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+for (const [name, id] of [['face', 'faceDisc'], ['gear1', 'g1Rim'], ['wall', 'wall'], ['floor', 'floor'], ['workbench', 'benchTop'], ['gear9', 'g9Rim']]) regions.push({ name, box: bb(shapes.find((q) => q.id === id)), shape: id });
 
 const plan = {
-  version: 1, size: [W, H], scene: [W, H], seed: 7, tones: 'local', source: { kind: 'brief' },
+  version: 1, size: [W, H], scene: [SW, H], seed: 7, tones: 'local', source: { kind: 'brief' },
   palette: { colors: [], ramps: RAMPS },
   planes: [
     { name: 'fore', depth: -0.3, value: [4, 34] },

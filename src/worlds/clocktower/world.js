@@ -14,8 +14,17 @@ import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
 const [W, H] = plan.size, S = setFrame(W, H);
 const RAMP = /** @type {Record<string, number[]>} */ (plan.palette.ramps);
-const SOFT_FROM = 6;   // lamps from this index on are wall glows (face, panes): soft lights
+const SOFT_FROM = 8;   // lamps from this index on are wall glows (face, panes): soft lights
 const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 84, paint: { shapeOf, formOf, materialOf, paintSurface } });
+// ---- camera: the scene is wider than the view; drag / swipe / arrows pan it. Planes scroll at their own parallax.
+const SCENE_W = B.size[0];
+const CAM = { x: 0, y: 0, vx: 0 };
+const PAN = { min: 0, max: Math.max(0, SCENE_W - W) };
+/** scroll factor of each layer (the play layer is 'surface') @type {Record<string, number>} */
+const PAR = { surface: 1, fore: 1.1, ...Object.fromEntries(B.stack.planes.map((/** @type {any} */ p) => [p.name, p.parallax])) };
+/** layer px -> world px: a layer scrolls at its own parallax, drawn art (batch, lights, fx) is placed in world px (liveFromLayer) */
+const wl = (/** @type {number} */ lx, /** @type {number} */ par) => lx + Math.floor(CAM.x) - Math.floor(CAM.x * par);
+const clampCam = (/** @type {number} */ x) => Math.max(PAN.min, Math.min(PAN.max, x));
 
 // ---- palette: the plan's colours + moonlit versions of the big materials + the figures' ramps --------------------
 const SKIN = rampFrom([0x5a3a2c, 0x9a6a50, 0xd8a47c, 0xf6d4b0, 0xffecd4], 5);
@@ -26,7 +35,10 @@ const KH = 46;
 const HAIR = rampFrom([0x6a4a20, 0xb08840, 0xe8c870], 4);
 const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8], PIGN = 0x6a8a84, BEAK = 0xd8a070, EYE = 0x101018;
 const BAT = [0x1a1620, 0x2c2638, 0x5a4a60];
-const DAYC = rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), DUSKC = rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), NIGHTC = rampFrom([0x080a18, 0x141a38, 0x2c3458], 7);
+// sky ramps: 1-7 the gradient, 8 far roofs, 9 near roofs and tower, 10 lit town windows
+const DAYC = [...rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), 0x7a8ca8, 0x4e5c78, 0x8a98ac];
+const DUSKC = [...rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), 0x5a3a68, 0x2a1c3c, 0xffc470];
+const NIGHTC = [...rampFrom([0x080a18, 0x141a38, 0x2c3458], 7), 0x141a38, 0x080a18, 0xffd890];
 const MIST = rampFrom([0x3a2c44, 0x5e4a60, 0x8a7078], 4);
 const MOTE = [0xd8a860, 0xf4d090, 0xfff0c8];
 const RAINC = [0x9aa8c8, 0xd0d8ee];
@@ -58,6 +70,9 @@ const LAMPS = B.lamps.map((l, i) => {
   const o = { name: `lamp${i}`, ...l, color: hexToLinear(l.color), kind: 'point' };
   return i >= SOFT_FROM ? { ...o, soft: true, intensity: i === SOFT_FROM ? 0.55 : 0.4 } : o;
 });
+const FACE_WARM = hexToLinear(0xff9a48), FACE_COOL = hexToLinear(0x8aa4ff);
+const LAMP0X = LAMPS.map((l) => l.x), LAMPPAR = LAMPS.map((l) => PAR[l.layer] ?? 1);   // layer px of each lamp and its layer's scroll
+let tapHook = (/** @type {number} */ _x, /** @type {number} */ _y) => {};
 const lampOn = LAMPS.map(() => 1), lampSet = LAMPS.map(() => 1), baseI = LAMPS.map((l) => l.intensity ?? 1);
 
 // ---- time ---------------------------------------------------------------------------------------------------------
@@ -79,7 +94,15 @@ function skyKey(h) {
 const SKYKEYS = /** @type {any[]} */ ([]);
 const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
   const idx = [1, 2, 3, 4, 5, 6, 7];
-  const plate = (/** @type {number} */ gy) => { const P = new Plate(W, H); skyGradient(P, 0, 0, W, H, idx, { seam: 5, warp: 6, glow: { x: 150, y: gy, r: 220, ry: 120, steps: 2, toward: 'end' }, seed: ctx.seed }); return P; };
+  const sw = ctx.layers.sky.w, sh = ctx.layers.sky.h;
+  const plate = (/** @type {number} */ gy) => { const P = new Plate(sw, sh); skyGradient(P, 0, 0, sw, sh, idx, { seam: 5, warp: 6, glow: { x: 150, y: gy, r: 220, ry: 120, steps: 2, toward: 'end' }, seed: ctx.seed }); town(P); return P; };
+  /** rooftops, a bell tower and lit windows of the town behind the second window (sky px) @param {any} P */
+  const town = (P) => {
+    const h1 = (/** @type {number} */ n) => ((Math.imul(n + 1, 2654435761) >>> 0) % 997) / 997;
+    for (let i = 0, x = 430; x < sw; i++) { const wd = 16 + Math.round(h1(i) * 14), yb = 156 + Math.round(h1(i + 40) * 10), pk = 7 + Math.round(h1(i + 80) * 9); P.poly([x, yb, x + wd / 2, yb - pk, x + wd, yb, x + wd, 270, x, 270], 8); x += wd - 2; }
+    P.poly([598, 270, 598, 96, 603, 80, 608, 96, 608, 270], 9); P.poly([596, 96, 603, 62, 610, 96], 9); P.ellipse(603, 110, 3, 3, 10);
+    for (let i = 0, x = 440; x < sw; i++) { const wd = 22 + Math.round(h1(i + 7) * 18), yb = 182 + Math.round(h1(i + 60) * 8), pk = 10 + Math.round(h1(i + 20) * 12); P.poly([x, yb, x + wd * 0.5, yb - pk, x + wd, yb, x + wd, 280, x, 280], 9); P.rect?.(x + 3, yb + 4, 2, 2, 10); for (let k = 0; k < 3; k++) if (h1(i * 3 + k + 5) > 0.35) { const wx = x + 3 + k * 6, wy = yb + 3 + Math.round(h1(i + k) * 6); P.hspan(wx, wx + 1, wy, 10); P.hspan(wx, wx + 1, wy + 1, 10); } x += wd + 3; }
+  };
   const A = plate(60), Bp = plate(170);
   A.flush(ctx.layers.sky, DAYC, { despeckle: false });
   SKYKEYS.length = 0; SKYKEYS.push({ plate: A, colors: DAYC }, { plate: Bp, colors: DUSKC }, { plate: Bp, colors: NIGHTC });
@@ -89,13 +112,16 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
 const FACE = { x: 408, y: 134 };
 // ---- creatures drawn here (the engine's critter kit is 8 px; these read at 1x) ----------------------------------
 const hash = (/** @type {number} */ n) => ((Math.imul(n + 1, 2654435761) >>> 0) % 10007) / 10007;
-/** @type {{ k: string, x: number, y: number, i: number, t0: number, f: number }[]} */
+/** pl: the layer the bird lives on (its x is in that layer's px) @type {{ k: string, x: number, y: number, i: number, t0: number, f: number, pl: string }[]} */
 const BIRD = [
-  ...[[548, 126], [562, 126], [602, 126], [246, 60], [208, 60]].map(([x, y], i) => ({ k: 'p', x, y, i, t0: -1e9, f: i % 2 ? -1 : 1 })),
-  ...[[300, 30], [314, 30], [492, 30]].map(([x, y], i) => ({ k: 'b', x, y, i: i + 9, t0: -1e9, f: 1 })),
+  ...[[548, 126], [562, 126], [602, 126], [246, 60], [208, 60]].map(([x, y], i) => ({ k: 'p', x, y, i, t0: -1e9, f: i % 2 ? -1 : 1, pl: 'gearsf' })),
+  ...[[812, 160], [850, 160]].map(([x, y], i) => ({ k: 'p', x, y, i: i + 5, t0: -1e9, f: i ? -1 : 1, pl: 'surface' })),
+  ...[[300, 30], [314, 30], [492, 30]].map(([x, y], i) => ({ k: 'b', x, y, i: i + 9, t0: -1e9, f: 1, pl: 'gearsf' })),
+  ...[[760, 30], [980, 30]].map(([x, y], i) => ({ k: 'b', x, y, i: i + 12, t0: -1e9, f: 1, pl: 'gearsf' })),
 ];
+const birdX = (/** @type {{ x: number, pl: string }} */ b) => b.x - Math.floor(CAM.x * PAR[b.pl]);   // where a perched bird is on screen
 /** startle every bird within r px of (x, y); each leaves a beat apart */
-function scatterBirds(x, y, r) { for (const b of BIRD) if (Math.hypot(b.x - x, b.y - y) < r) b.t0 = state.t + hash(b.i) * 0.5; }
+function scatterBirds(x, y, r) { for (const b of BIRD) if (Math.hypot(birdX(b) - x, b.y - y) < r) b.t0 = state.t + hash(b.i) * 0.5; }   // x on screen
 const OUT = 1.6, BACK = 2;
 /** where a startled bird is: null = perched, else [x, y, flapping] (null pos = out of frame) @param {any} b @param {number} t */
 function birdFlight(b, t) {
@@ -110,9 +136,9 @@ function birdFlight(b, t) {
   return null;
 }
 /** gear speeds, deg/s (meshing neighbours turn opposite ways, speed by 1/teeth) @type {Record<string, number>} */
-const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14 };
+const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14, g9: 7, g10: -10.7, g11: 16, g12: 12, g13: -14 };
 /** teeth and spokes: the art repeats every 360 / gcd degrees */
-const SYM = { g1: 6, g7: 1, g3: 2, g4: 2, g5: 1, g8: 2 };
+const SYM = { g1: 6, g7: 1, g3: 2, g4: 2, g5: 1, g8: 2, g9: 1, g10: 1, g11: 1, g12: 1, g13: 1 };
 
 /** @type {any} */ let M = null;
 const state = { hour: plan ? 18 : 18, night: 0, weather: 'clear', spin: 0, bell: 0, lever: 0, t: 0, tick: 0, clockMin: -1 };
@@ -144,7 +170,7 @@ function createMovers(baked, events) {
   const wind = createWind({ x: S.len(10), gust: S.len(16), seed: B.seed });
   const ps = createParticles({ capacity: 600, seed: B.seed });
   const EM = defineEmitters(ps, { dust: { colors: MOTE }, drip: { colors: RAINC }, splash: { colors: RAINC } });
-  const col = createCollider({ rects: [[0, 304, W, 56], [0, 0, 36, 16], [84, 0, W - 84, 16], [536, 152, 104, 8]] });
+  const col = createCollider({ rects: [[0, 304, SCENE_W, 56], [0, 0, 36, 16], [84, 0, SCENE_W - 84, 16], [536, 152, 104, 8]] });
   const life = createLife({ wind, particles: ps, collider: col, emit: EM, events, view: [W, H], seed: B.seed, layers: B.stack });
   const air = life.add(createField('wind', { amp: S.len(3) }));
   /** @type {any[]} */ const turns = [];
@@ -229,28 +255,34 @@ const scene = (app) => {
       const flick = i < SOFT_FROM ? 1 + 0.05 * Math.sin(Math.floor(t * 9 + i * 3) * 2.1 + i) : 1;
       let lv = i < SOFT_FROM ? lampLevel(state.night) : i === SOFT_FROM ? 0.5 + 0.5 * (1 - state.night * 0.5) : 1 - 0.65 * state.night;
       l.intensity = baseI[i] * lv * lampOn[i] * flick;
+      l.x = wl(LAMP0X[i], LAMPPAR[i]);
+      if (i === SOFT_FROM) l.color = FACE_WARM.map((c, k) => c + (FACE_COOL[k] - c) * state.night);   // the dial: warm lamp-lit, cool moon-lit at night   // a lamp on a far layer scrolls with it
     });
-    // pointer hotspots
-    const p = app.input && app.input.pointer;
-    if (p && p.pressed && p.x >= 0) tap(p.x, p.y);
+    CAM.x = clampCam(CAM.x + CAM.vx * dt); CAM.vx *= 0.9; if (Math.abs(CAM.vx) < 4) CAM.vx = 0;
   };
 
+  /** a tap at view px (x, y): hotspots sit on their own layer, so each is compared in screen px */
   function tap(/** @type {number} */ x, /** @type {number} */ y) {
-    if (x > 200 && x < 260 && y > 70 && y < 130) { state.bell = 1; scatterBirds(230, 90, 160); return; }
-    if (x > 296 && x < 336 && y > 250 && y < 308) { state.lever = 1; state.spin = 1; return; }
-    for (let i = 0; i < SOFT_FROM; i++) if (Math.hypot(x - LAMPS[i].x, y - LAMPS[i].y) < 14) { lampSet[i] = lampSet[i] > 0.5 ? 0 : 1; return; }
-    for (const b of BIRD) if (Math.hypot(x - b.x, y - (b.y - 6)) < 16) { scatterBirds(b.x, b.y, 80); return; }
+    const bx = 230 - Math.floor(CAM.x * PAR.gearsf);   // the bell, on the gearsf layer
+    if (Math.abs(x - bx) < 32 && y > 70 && y < 130) { state.bell = 1; scatterBirds(bx, 90, 160); return; }
+    if (x + CAM.x > 296 && x + CAM.x < 336 && y > 250 && y < 308) { state.lever = 1; state.spin = 1; return; }   // the lever, on the play layer
+    for (let i = 0; i < SOFT_FROM; i++) if (Math.hypot(x - (LAMP0X[i] - Math.floor(CAM.x * LAMPPAR[i])), y - LAMPS[i].y) < 14) { lampSet[i] = lampSet[i] > 0.5 ? 0 : 1; return; }
+    for (const b of BIRD) if (b.k === 'p' && Math.hypot(x - birdX(b), y - (b.y - 6)) < 16) { scatterBirds(birdX(b), b.y, 80); return; }
   }
+  tapHook = tap;
 
   const drawBirds = (/** @type {any} */ r) => {
-    const b = r.batch, t = state.t, zP = B.stack.planes.find((/** @type {any} */ p) => p.name === 'gearsF')?.z ?? 0.2, zB = B.stack.planes.find((/** @type {any} */ p) => p.name === 'frame')?.z ?? 0.6;
+    const b = r.batch, t = state.t;
+    // a bird is drawn at its layer's own depth (a little in front), so it scrolls with that layer
+    const zOf = (/** @type {{ pl: string }} */ o) => o.pl === 'surface' ? Z.ACTOR + 0.02 : (B.stack.planes.find((/** @type {any} */ p) => p.name === o.pl)?.z ?? 0.7) - 0.03;
     for (const o of BIRD) {
       const fl = birdFlight(o, t), flap = Math.floor(t * 12 + o.i) % 2;
       if (o.k === 'p') {
-        b.style(makeStyle({ z: Math.max(0.02, (o.x > 500 ? zP : zB) - 0.03), occ: 0, emis: 0, outline: null, shade: 'flat' }));
+        b.style(makeStyle({ z: zOf(o), occ: 0, emis: 0, outline: null, shade: 'flat' }));
         const f = o.f;
         let x = o.x, y = o.y, peck = 0;
         if (fl) { if (fl[0] < -50) continue; x = fl[0]; y = fl[1]; } else peck = Math.floor((t + o.i * 1.7) * 2) % 9 === 0 ? 2 : 0;
+        x += wl(0, PAR[o.pl]);
         const air = !!fl;
         b.poly([[x - f * 4, y - 7], [x - f * 11, y - (air ? 6 : 4)], [x - f * 10, y - 2], [x - f * 3, y - 3]], PIG[0]);
         b.ellipse(x, y - 5, 6, 4, 0, PIG[1]);
@@ -263,11 +295,12 @@ const scene = (app) => {
         b.rect(x + f * 6, y - 10 + peck, 1, 1, EYE);
         if (!air) { b.rect(x - 1, y - 2, 1, 2, BEAK); b.rect(x + 2, y - 2, 1, 2, BEAK); }
       } else {
-        b.style(makeStyle({ z: Math.max(0.02, zB - 0.03), occ: 0, emis: 0, outline: null, shade: 'flat' }));
+        b.style(makeStyle({ z: zOf(o), occ: 0, emis: 0, outline: null, shade: 'flat' }));
         let x = o.x, y = o.y, air = false;
         if (fl && fl[0] > -50) { x = fl[0]; y = fl[1]; air = true; }
         else if (fl) continue;
         else if (state.night > 0.55) { x = o.x + 90 * Math.sin(t * 0.55 + o.i * 2) ; y = 60 + 34 * Math.sin(t * 0.9 + o.i); air = true; }
+        x += wl(0, PAR[o.pl]);
         if (air) {
           const up = flap ? 7 : -3;
           b.ellipse(x, y, 2.5, 3.5, 0, BAT[1]);
@@ -308,16 +341,16 @@ const scene = (app) => {
     b.style(hs);
     const hand = (/** @type {number} */ a, /** @type {number} */ len, /** @type {number} */ wd, /** @type {number} */ col, /** @type {number} */ tail) => {
       const sx = Math.sin(a), sy = -Math.cos(a), nx = -sy, ny = sx;
-      const tx = FACE.x + sx * len, ty = FACE.y + sy * len, mx = FACE.x + sx * len * 0.78, my = FACE.y + sy * len * 0.78;
-      b.poly([[FACE.x - sx * tail + nx * wd * 0.6, FACE.y - sy * tail + ny * wd * 0.6], [mx + nx * wd * 0.5, my + ny * wd * 0.5], [tx, ty], [mx - nx * wd * 0.5, my - ny * wd * 0.5], [FACE.x - sx * tail - nx * wd * 0.6, FACE.y - sy * tail - ny * wd * 0.6]], col);
+      const FX0 = wl(FACE.x, PAR.face), tx = FX0 + sx * len, ty = FACE.y + sy * len, mx = FX0 + sx * len * 0.78, my = FACE.y + sy * len * 0.78;
+      b.poly([[FX0 - sx * tail + nx * wd * 0.6, FACE.y - sy * tail + ny * wd * 0.6], [mx + nx * wd * 0.5, my + ny * wd * 0.5], [tx, ty], [mx - nx * wd * 0.5, my - ny * wd * 0.5], [FX0 - sx * tail - nx * wd * 0.6, FACE.y - sy * tail - ny * wd * 0.6]], col);
     };
     hand(aHr, 52, 5, RAMP.ink[2], 12);
     hand(aMin, 80, 3.5, RAMP.ink[1], 16);
-    b.circle(FACE.x, FACE.y, 5, RAMP.brass[2]);
+    b.circle(wl(FACE.x, PAR.face), FACE.y, 5, RAMP.brass[2]);
   };
 
   const scene = {
-    camera: { x: 0, y: 0 },
+    camera: CAM,
     enter() {
       resetState();
       const baked = bakeScene({ layers: B.stack.layers, stages: [...B.stages, skyStage], view: [W, H], size: B.size, seed: B.seed });
@@ -334,7 +367,8 @@ const scene = (app) => {
     time(t) { M.life.reset(); resetState(); setWeatherKits(); for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); step(0); },
     /** @param {any} r */
     render(r) {
-      if (SKYCLOCK && state.skyU !== undefined && SKYCLOCK.set(state.skyU)) r.updateLayerRect('sky', 0, SKYCLOCK.y0, W, SKYCLOCK.y1 - SKYCLOCK.y0);
+      CAM.x = r.camera.x;   // the page contract (and rigid.mjs) may override the camera
+      if (SKYCLOCK && state.skyU !== undefined && SKYCLOCK.set(state.skyU)) r.updateLayerRect('sky', 0, SKYCLOCK.y0, B.layerBox.sky[0], SKYCLOCK.y1 - SKYCLOCK.y0);
       M.life.draw(r.batch, 0, r.camera);
       drawHands(r);
       drawBirds(r);
@@ -354,11 +388,11 @@ const scene = (app) => {
       M.ps.drawInto(r.batch, r.fx, M.amb.styles);
       M.life.drawFx(r.fx);
       M.life.lights(r);
-      for (const l of LAMPS) r.addLight(l);
+      LAMPS.forEach((l, i) => { l.x = wl(LAMP0X[i], LAMPPAR[i]); r.addLight(l); });
       // evening light beams from the open arch window: three nested levels, additive
       { const k = 1 - state.night * 0.5, c = state.night > 0.5 ? 0xa0b4ff : 0xffb070;
-        r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.2 });
-        for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(60, 64, 300 + Math.round(16 * Math.sin(state.t * 0.25)), 298, w0, w1 * 0.8, c, a * k); }
+        r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.2, air: true });
+        for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(wl(60, PAR.back), 64, CAM.x + 300 + Math.round(16 * Math.sin(state.t * 0.25)), 298, w0, w1 * 0.8, c, a * k); }
       if (state.weather === 'rain') {
         const t = state.t;
         r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0.96, air: false });
@@ -367,14 +401,15 @@ const scene = (app) => {
       if (state.weather === 'mist') {
         r.fx.style({ blend: 'alpha', lit: true, gain: 1, z: 0, air: true });
         const t = state.t;
-        r.fx.veilStyle(MISTV).veilRect(-20, 236, W + 40, 70, MISTC, 0.36, -t * 4, 0);
-        r.fx.veilStyle(MISTV).veilRect(-20, 168, W + 40, 50, MISTC, 0.24, t * 2.5, 0);
+        const mx = CAM.x - 20;
+        r.fx.veilStyle(MISTV).veilRect(mx, 236, W + 40, 70, MISTC, 0.36, -t * 4 + CAM.x, 0);
+        r.fx.veilStyle(MISTV).veilRect(mx, 168, W + 40, 50, MISTC, 0.24, t * 2.5 + CAM.x, 0);
       }
       // keeper's lantern
       r.addLight({ name: 'keeper', x: Math.round(kout.x + kout.turn * 7), y: Math.round(kout.y - 22), radius: 52, color: hexToLinear(0xffb870), kind: 'point', intensity: 0.55 * lampLevel(state.night) });
       // stars and moon in the open window, at night
       if (state.night > 0.5) {
-        r.fx.style({ blend: 'add', lit: false, gain: 1, z: Z.SKY });
+        r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.96 });
         for (const [sx, sy, big] of /** @type {number[][]} */ ([[48, 40, 1], [70, 34, 0], [58, 66, 0], [74, 82, 1], [44, 96, 0], [66, 100, 0]])) r.fx.rect(sx, sy, 1, 1, 0xdde4ff, big ? 0.9 : 0.5);
       }
     },
@@ -401,6 +436,25 @@ export async function mount(canvas, opts = {}) {
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
   const px = /** @type {any} */ (globalThis).__px;
   if (px) { px.life = () => (M ? M.life.stats : null); px.lights = () => LAMPS; }
+  // ---- input: drag / swipe / arrow keys pan the scene; a tap (no drag) is a hotspot
+  canvas.style.touchAction = 'none';
+  canvas.style.cursor = 'grab';
+  let down = /** @type {null | { x: number, y: number, cam: number, moved: boolean, id: number }} */ (null);
+  const toView = (/** @type {PointerEvent} */ e) => { const b = canvas.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * W, ((e.clientY - b.top) / b.height) * H]; };
+  const onDown = (/** @type {PointerEvent} */ e) => { const [x, y] = toView(e); down = { x, y, cam: CAM.x, moved: false, id: e.pointerId }; CAM.vx = 0; canvas.setPointerCapture?.(e.pointerId); };
+  const onMove = (/** @type {PointerEvent} */ e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = toView(e)[0] - down.x;
+    if (Math.abs(dx) > 5) down.moved = true;
+    if (down.moved) { CAM.x = clampCam(Math.round(down.cam - dx)); canvas.style.cursor = 'grabbing'; }
+  };
+  const onUp = (/** @type {PointerEvent} */ e) => { if (!down || e.pointerId !== down.id) return; const d = down; down = null; canvas.style.cursor = 'grab'; if (!d.moved) tapHook(d.x, d.y); };
+  const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'ArrowLeft') CAM.vx = -300; else if (e.key === 'ArrowRight') CAM.vx = 300; };
+  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', () => { down = null; });
+  window.addEventListener('keydown', onKey);
+  const camParam = Number(new URLSearchParams(globalThis.location?.search ?? '').get('cam'));
+  CAM.x = clampCam(Number.isFinite(camParam) ? camParam : 0);   // ?cam=<px> starts the camera there (for testing)
   app.start();
   return {
     size: [W, H],
@@ -409,6 +463,6 @@ export async function mount(canvas, opts = {}) {
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); },
+    destroy() { app.stop(); window.removeEventListener('keydown', onKey); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp); },
   };
 }

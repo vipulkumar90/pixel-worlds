@@ -421,7 +421,7 @@ function scene(app) {
       const T = r.time;
       r.addLight({ name: 'sweepRear', x: 210 + Math.sin(T * 0.21) * 170, y: 150, layer: 'rear', color: hexToLinear(0xbfffe0), radius: S.px(120), kind: 'point', soft: true, intensity: 0.55 });
       r.addLight({ name: 'sweepTruss', x: 470 + Math.sin(T * 0.17 + 1) * 130, y: 110, layer: 'truss', color: hexToLinear(0xdff0ff), radius: S.px(170), kind: 'point', soft: true, intensity: 0.8 });
-      r.addLight({ name: 'sweepPlanet', x: 480 + Math.sin(T * 0.13 + 2) * 150, y: 130, layer: 'planet', color: hexToLinear(0xcfe4ff), radius: S.px(150), kind: 'point', soft: true, intensity: 0.5 * (1 - (app.__night ?? 0)) });
+      r.addLight({ name: 'sweepPlanet', x: 480 + Math.sin(T * 0.13 + 2) * 150, y: 130, layer: 'planet', color: hexToLinear(0xcfe4ff), radius: S.px(150), kind: 'point', soft: true, intensity: 0.2 * (1 - (app.__night ?? 0)) });
       // the drone's lamp and the bot's headlamp
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });
       r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0xdff6ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.8 : 0.28 });

@@ -36,7 +36,7 @@ S({ id: 'cloud3', plane: 'planet', outline: planet.o([420, 305], [560, 288], [70
 S({ id: 'girderA', plane: 'truss', outline: truss.o([470, 150], [900, 86], [900, 104], [470, 168]), tone: 0x5b6a86, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderC', plane: 'truss', box: truss.b(480, 30, 22, 206), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'girderB', plane: 'truss', box: truss.b(690, 20, 16, 220), tone: 0x4b5974, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
-S({ id: 'solar1', plane: 'truss', outline: truss.o([790, 44], [880, 34], [880, 120], [790, 134]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
+S({ id: 'solar1', plane: 'truss', outline: truss.o([830, 44], [880, 34], [880, 96], [830, 106]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'solar2', plane: 'truss', outline: truss.o([500, 150], [680, 140], [680, 236], [500, 240]), tone: 0x24407a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'dishStrut', plane: 'truss', outline: truss.o([590, 120], [600, 120], [640, 170], [630, 172]), tone: 0x6c7a92, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
 S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x6c7a92, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });

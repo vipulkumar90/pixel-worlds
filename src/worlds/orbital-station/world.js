@@ -5,7 +5,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear, rampFrom,
   planShapeBox, blendEnv, shapeOf, formOf, materialOf, paintSurface, makeStyle, Z,
   createFigure, createBiped, contactShadow, createWind, createLife, createStrands, createBlades, createNet,
-  createRotor, createDrifter, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
+  createRotor, createDrifter, shapeBlob, formRound, createSprite, createPainted, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -28,7 +28,7 @@ const BOT = rampFrom([0x2c3440, 0x6a788c, 0xaebccc, 0xf0f6fc], 5);
 const HAZ = rampFrom([0x5a3200, 0xb06a00, 0xf0a020, 0xffd860], 4);
 const WHEEL = rampFrom([0x7a3a00, 0xe08a10, 0xffc040], 3);
 const DRONE = HAZ;
-const CLOUDC = [0x9fb8d4, 0xd4e4f4, 0xffffff];
+const CLOUDC = rampFrom([0x1f5a92, 0x2f72ae, 0x4486c2], 3);   // planet cloud bands: a step or two off the disc
 const STEAM = [0xe8f0fa, 0xb4c4d8, 0x7488a8];
 const HOLO = [0x1c6a88, 0x44e8ff, 0xcffaff];
 const TANKC = rampFrom([0x1a5a70, 0x48c8c0, 0xb8fff0, 0xff8ad8], 4);
@@ -226,7 +226,7 @@ function scene(app) {
   const ps = createParticles({ capacity: 1024, seed: SEED });
   const EM = defineEmitters(ps, { sparks: { colors: SPARK }, drips: { preset: 'drip', colors: RAIN } });
   const col = createCollider({ rects: [[0, 306, SCENE_W, 60]] });
-  let refl = null, clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
+  let clouds = [], refl = null, clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
   const bursts = [];       // vent bursts: { jet, left }
   const mistKits = [];
   const ptr = { down: false, sx: 0, cam0: 0, moved: false };
@@ -281,6 +281,7 @@ function scene(app) {
       d[i] = t; nightPx++;
     }
     const plate = { w, h, d };
+    clouds = []; if ((app.__night ?? 0) < 0.2) makeClouds();
     clock = createToneClock(planetBuf, [{ plate, colors: day }, { plate, colors: dark }], { sweep: 0.9, dir: 'right' });
     citySw = null;
   }
@@ -301,8 +302,21 @@ function scene(app) {
     r.batch.style(stE);
     if (Math.floor(T * 1.2) % 2) r.batch.rect(Math.round(477 + tx), 44, 3, 3, 0xff4040);
   }
+  /** soft cloud bands on the planet: painted once with the surface primitives (blob + round form, 3 steps), moved inside the planet layer in whole px */
+  function makeClouds() {
+    const zl = B.stack.layers.find((l) => l.name === 'planet').z;
+    clouds = [0, 1, 2, 3].map((k) => {
+      const w = 110 + k * 14, h = 30 + (k % 2) * 8, art = createSprite(w, h, { z: zl - 0.01 });
+      paintSurface(art, shapeBlob(w / 2, h / 2, w * 0.4, h * 0.3, { amp: 0.28, lobes: 7, seed: 11 + k, flat: 0.25 }), formRound({ of: 'sphere', box: [4, 2, w - 8, h - 4], bands: 3, tilt: [0.5, -0.15] }), { ramp: CLOUDC, body: 1, occ: 0 }, { z: zl - 0.01 });
+      return { k, w, kit: life.add(createPainted({ layer: planetBuf, name: 'planet', art, x: 400, y: 120 + k * 17, plane: planeOf('planet'), mode: 'over' })), x0: k * 160, sp: 1.4 + k * 0.5 };
+    });
+  }
   function planetTick(r) {
     if (!clock) return;
+    const nn = app.__night ?? 0;
+    if (nn > 0.35 && clouds.length) { for (const c of clouds) c.kit.remove(); clouds = []; }
+    else if (nn < 0.2 && !clouds.length && planetBuf) makeClouds();
+    for (const c of clouds) c.kit.moveTo(Math.round(300 + ((c.x0 + r.time * c.sp) % 330)), 112 + c.k * 18);
     const n = app.__night ?? 0;
     if (clock.set(n)) r.updateLayerRect?.('planet', 0, clock.y0, planetBuf.w, clock.y1 - clock.y0);
     if (!citySw) {

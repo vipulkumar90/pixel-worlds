@@ -8,9 +8,9 @@ export const SKIN = rampFrom([0x4a2c1c, 0x8a5a3c, 0xc89068, 0xf0c8a0], 4);
 export const INDIGO = rampFrom([0x141c34, 0x2a3c64, 0x4a62a0], 3);
 export const APRON = rampFrom([0x6a625a, 0xb8b0a0, 0xf0ead8], 3);
 export const HAIR = rampFrom([0x0c0a10, 0x2a2024, 0x5a4038], 3);
-export const KIMONO = rampFrom([0x4a3a6a, 0x8a6ab0, 0xb89ad8, 0xe8dcf4], 4);
+export const KIMONO = rampFrom([0x8a6a7a, 0xd0a4b4, 0xf0d0dc, 0xffffff], 4);
 export const OBI = rampFrom([0x1c2a3a, 0x3a5a72, 0x7aa0b4], 3);
-export const HAPPI = rampFrom([0x2a2018, 0x5a4a34, 0x8a7650], 3);
+export const HAPPI = rampFrom([0x7a5a34, 0xc89c58, 0xf0d090], 3);
 export const KID = rampFrom([0x7a1c14, 0xc83a2c, 0xf07a4a, 0xffc890], 4);
 export const SHORTS = rampFrom([0x2a3030, 0x4a5a58, 0x7a8e88], 3);
 export const TABBY = rampFrom([0x5a3418, 0xc88040, 0xffc070, 0xfff4d8], 4);
@@ -65,9 +65,9 @@ export function createNpcs(deps) {
   const { lanterns } = deps;
   const emit = (/** @type {string} */ n, /** @type {any} */ a) => deps.onEvent?.(n, a);
   const vendor = createBiped({ H: 40, head: 0.32, skin: SKIN, top: INDIGO, legs: INDIGO, hair: HAIR, over: APRON, overSpan: 0.55, belt: true, outline: 0xf0e0c0, name: 'vendor', z: Z.ACTOR, face: true });
-  const lighter = createBiped({ H: 42, head: 0.3, skin: SKIN, top: HAPPI, legs: SHORTS, hair: HAIR, outline: 0xf0e0c0, name: 'lighter', z: Z.ACTOR, face: true });
-  const woman = createBiped({ H: 38, head: 0.3, skin: SKIN, top: KIMONO, legs: KIMONO, hair: HAIR, hairLen: 0.14, over: OBI, overSpan: 0.22, outline: 0xf0e0c0, name: 'woman', z: Z.ACTOR, face: true });
-  const kid = createBiped({ H: 30, head: 0.34, skin: SKIN, top: KID, legs: APRON, hair: HAIR, hairLen: 0.12, outline: 0xf0e0c0, name: 'child', z: Z.ACTOR, face: true });
+  const lighter = createBiped({ H: 42, head: 0.32, skin: SKIN, top: HAPPI, legs: INDIGO, hair: HAIR, outline: 0xf0e0c0, name: 'lighter', z: Z.ACTOR, face: true });
+  const woman = createBiped({ H: 38, head: 0.3, skin: SKIN, top: KIMONO, legs: INDIGO, hair: HAIR, hairLen: 0.14, over: OBI, overSpan: 0.22, outline: 0xf0e0c0, name: 'woman', z: Z.ACTOR, face: true });
+  const kid = createBiped({ H: 30, head: 0.34, skin: SKIN, top: KID, legs: INDIGO, hair: HAIR, hairLen: 0.12, outline: 0xf0e0c0, name: 'child', z: Z.ACTOR, face: true });
   const cat = createQuadruped({ L: 26, legs: 0.36, snout: 0.35, headSize: 0.22, tailLen: 0.55, ears: 'up', coat: TABBY, belly: TABBY, dark: TABBY, outline: 0xf0e0c0, name: 'cat', z: Z.ACTOR });
   let tNow = 0, tOff = 0;
   const V = { mode: 'stir', phase: 0, serve: 0, bowl: 0, ladleAt: 4, step: 0 };
@@ -177,11 +177,11 @@ export function createNpcs(deps) {
     const ux = Wm.x + Wm.face * (open > 0.4 ? 6 : 8), uy = Wm.y - (open > 0.4 ? 27 : 17);
     r.batch.style({ z: Z.ACTOR - 0.03, emis: 0, occ: 0 });
     if (open > 0.4) {
-      r.batch.rect(ux, uy - 12, 1, 14, 0x6a4a30);
-      const rows = [[10, 0], [18, 1], [24, 2], [28, 3], [30, 4]];
-      for (const [wd, k] of rows) { r.batch.rect(Math.round(ux - wd / 2), uy - 20 - 4 + k, wd, 1, k % 2 ? UMB[2] : UMB[1]); }
-      r.batch.rect(Math.round(ux - 15), uy - 15, 30, 1, UMB[0]);
-      for (let k = -14; k <= 14; k += 7) r.batch.rect(ux + k, uy - 24 + Math.round(Math.abs(k) / 7), 1, 8 - Math.round(Math.abs(k) / 7), UMB[0]);
+      const rows = [[8, 0], [14, 1], [20, 2], [24, 3], [28, 4], [30, 5], [32, 6], [32, 7]];
+      for (const [wd, k] of rows) r.batch.rect(Math.round(ux - wd / 2), uy - 19 + k, wd, 1, k % 3 === 2 ? UMB[2] : k % 3 === 1 ? UMB[1] : UMB[1]);
+      r.batch.rect(Math.round(ux - 16), uy - 11, 32, 1, UMB[0]);
+      for (let k = -12; k <= 12; k += 6) r.batch.rect(ux + k, uy - 18 + Math.round(Math.abs(k) / 6), 1, 7 - Math.round(Math.abs(k) / 6), UMB[0]);
+      r.batch.rect(ux, uy - 19, 1, 21, 0x6a4a30);
     } else { r.batch.rect(ux, uy - 14, 1, 16, 0x6a4a30); r.batch.rect(ux, uy - 16, 1, 3, 0x1c1a20); }
     // child and cat
     if (K.show) {

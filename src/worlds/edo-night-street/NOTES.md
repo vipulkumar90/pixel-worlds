@@ -13,3 +13,25 @@ Evening on a narrow merchant street of a castle town, 640x360 view, scene 2.3 fr
 - Weather: rain (kit sheets + roof colliders, canal ripples, puddle mirrors, umbrellas, dim cool light), snow (flakes, roof / rail / ground caps accumulate), mist (wisps + veil). `opts.weather` only; the shell owns the URL.
 - Hotspots (tap): any hanging lantern (swings, toggles its light), the noodle stall (steam burst, a bowl on the counter, clink), the bell (swings, rings, scatters the birds), the cat (hops, dashes), the canal (ripple + splash), the shutter (rolls up or down).
 - Audio (audio.js, procedural, silent start, setMuted unlocks the context inside the call, destroy closes it): canal water bed, wind bed with furin chimes that follow gusts, rain on tiled roofs (a patter of high ticks + bed), a very quiet festival taiko at dusk and night, crickets at night, an owl, ladle and pot clinks, geta footsteps for each walker near the view, the bridge bell, meow, lantern click, shutter thump.
+
+## Test results (SwiftShader, port 5304, 2026-12-13)
+- Gates: `npx tsc -b` clean, `npm run lint` 0 warnings, `npm test` 7/7, `npx vite build` OK.
+- shot --strict (0 console errors, 0 exceptions, 0 failed requests, 0 GL errors): hours 6, 12, 19, 23 clear, and hour 19 with rain, snow, mist (rain / snow need `--step 300` to show particles under SwiftShader).
+- Taps (synthetic pointer events through the harness): bell, stall, canal, bridge lantern, cat, shutter: no errors, visible effects.
+- Shell world-switch (picker) clocktower -> edo -> glasshouse -> edo -> orbital -> edo -> clocktower: all mount, 0 console errors, one canvas each time (destroy cleans up).
+- rigid.mjs at hour 19: light 0.03% worst (sky), PASS on light; "changed" on the mid plane is 8.3% against a 7% limit (bloom of the street lanterns moving over the mid plane; scene 0.00%). At hour 12 the noon sun glow on the sky layer makes sky light change 8.2% (limit 0.3%). Both are known shortfalls, below.
+- Audio offline render (`__px.audio.render`, 15 s, peak / RMS dBFS): 19 h clear -6.9 / -21.6, 12 h clear -6.8 / -21.9, 23 h rain -8.4 / -20.4, 6 h mist -6.8 / -20.0, 23 h snow -9.1 / -25.3. Taps (bell, clink) were the hottest events and were trimmed. Never judged by ear.
+- Perf (SwiftShader software GL, rain 19 h, `__px.stats()`): 18 draw calls, 2496 instances, 13 lights; software total about 44 ms per frame, which says nothing about a real GPU; not measured on hardware.
+- Palette: about 240 of 256 colours (page colours are added only when no plan colour is within RGB distance 30).
+
+## Shortfalls (round.mjs warnings left open at the end)
+- STILL MASS: sky, far and hill barely move (wisps and clouds drift, but only ~1-2% of their px change in 3 s).
+- Figures at 1x: woman and child faces are 3-4 px and do not pass the face check; lighter head and cat left edge blend into dark backgrounds in some poses.
+- lone px about 2.1% (limit 1%): remaining dithering is the dusk tone-clock seam in the sky plus lattice and cobble marks.
+- opening view: street-l and r1-roof are cut by the first view (the scene is 2.3 frames wide, the opening shows the bridge, castle and stall).
+- bridge-deck plan cell (11.3) differs from the cell seen (3.7); two-values on a few hill slopes; palette-snap hue notices near the canal edge; 2 lights inside a play occluder.
+- rigid.mjs misses (see above); the noon sun glow should be a tone-clock painted disc instead of a per-frame fx glow.
+- Audio and Japanese-free (no text in the scene); thumbnail is the hour-19 640x360 shot at scale 1 (native size, so no resampling).
+
+## Requests to lead
+- None for shared code. If the lead wants rigid to pass, allow the sky sun/moon glow to be painted rather than drawn per frame, or raise the mid-plane bloom limit when many hanging lamps exist.

@@ -24,7 +24,12 @@ const G = (n) => (n * 37 % 11) / 11;   // deterministic variation 0..1
 
 // ---------------- far planes ----------------
 for (const [i, px, py, w] of [[0, .12, .26, .45], [1, .62, .15, .55], [2, 1.1, .24, .5], [3, 1.52, .17, .55], [4, 2.0, .2, .5], [5, 2.3, .27, .4]]) {
-  O(`mtn-${i}`, 'hill', [[px - w * .85, .72], [px - w * .6, py + .12], [px - w * .3, py + .05], [px - w * .08, py + .01], [px, py], [px + w * .1, py + .03], [px + w * .4, py + .09], [px + w * .6, py + .15], [px + w * .9, .72]], '#6e7cac', { kind: 'round', of: 'dome' }, { edge: { kind: 'wobble', amp: .012, cell: .06 }, cast: 'none', moves: 'warp' });
+  O(`mtn-${i}`, 'hill', [[px - w * .85, .72], [px - w * .6, py + .12], [px - w * .3, py + .05], [px - w * .08, py + .01], [px, py], [px + w * .1, py + .03], [px + w * .4, py + .09], [px + w * .6, py + .15], [px + w * .9, .72]], '#6e7cac', { kind: 'relief', ridged: { along: 'u', period: .3, profile: 'saw' } }, { edge: { kind: 'wobble', amp: .012, cell: .06 }, cast: 'none', moves: 'warp' });
+  for (let k = 0; k < 3; k++) {
+    const o = G(i * 3 + k), sx = px - w * (.45 - k * .1), sy = py + .05 + k * .035;
+    O(`mtn-${i}-spur-${k}`, 'hill', [[sx, sy], [sx - w * .1, sy + .09 + o * .03], [sx - w * .03, sy + .14 + o * .03], [sx + w * .05, sy + .08], [sx + w * .03, sy + .02]], '#7a88b8', 'flat', { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
+    O(`mtn-${i}-gully-${k}`, 'hill', [[px + w * (.1 + k * .13), py + .04 + k * .02], [px + w * (.2 + k * .13), py + .15 + o * .03], [px + w * (.13 + k * .13), py + .17 + o * .03], [px + w * (.06 + k * .13), py + .07]], '#56628e', 'flat', { cast: 'none', edge: { kind: 'wobble', amp: .01, cell: .03 } });
+  }
 }
 O('hills-d', 'hill', [[0, .60], [.4, .54], [.9, .58], [1.3, .52], [1.8, .57], [SW, .53], [SW, .72], [0, .72]], '#4a5684', RELIEF, { edge: { kind: 'wobble', amp: .01, cell: .05 } });
 O('hills-c', 'hill', [[0, .52], [.25, .45], [.55, .50], [.85, .42], [1.2, .49], [1.6, .43], [1.95, .48], [SW, .44], [SW, .72], [0, .72]], '#5a6a98', RELIEF, { edge: { kind: 'wobble', amp: .01, cell: .05 } });
@@ -73,7 +78,7 @@ for (let i = 0; i < 6; i++) { const x = [.0, .34, .72, 1.5, 1.72, 1.98][i], hh =
 for (const x of [1.56, 1.65]) B(`tower-leg-${x}`, 'mid', x, .28, .008, .32, T.TIMBER, CYL, { cast: 'none' });
 B('tower-hut', 'mid', 1.545, .24, .12, .06, T.PLASTER2, 'flat', { cast: 'none' });
 O('tower-roof', 'mid', [[1.53, .245], [1.605, .20], [1.68, .245]], T.MIDT, RELIEF, { cast: 'none' });
-B('tower-lit', 'mid', 1.585, .255, .02, .03, T.WARM, 'flat', { role: 'light', emis: 95 });
+B('tower-lit', 'mid', 1.585, .255, .02, .03, T.WARM, 'flat', { role: 'light', emis: 55 });
 for (let i = 0; i < 13; i++) { const x = .02 + i * .18 + G(i) * .06, s = .07 + G(i + 3) * .06; E(`mid-pine-${i}`, 'mid', x, .50 + G(i + 7) * .06, s * 1.3, s, i % 2 ? T.PINE : T.PINE2, { kind: 'round' }, { pattern: { kind: 'clumps', cell: .012 }, cast: 'none', moves: 'warp' }); }
 
 // ---------------- play plane: ground, canal, bridge ----------------

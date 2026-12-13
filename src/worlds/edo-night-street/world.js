@@ -34,9 +34,10 @@ const EXTRA = [...NIGHTC, ...CHO, ...CHOW, ...ROPE, ...SMOKE, ...STEAM, ...Objec
 // the page's own colours join the plan's only where no existing colour is already near (the palette holds 256)
 const rgbD = (/** @type {number} */ a, /** @type {number} */ b) => Math.hypot(((a >> 16) & 255) - ((b >> 16) & 255), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
 const PAL = /** @type {number[]} */ ([...B.colors]);
-for (const c of [...SKY_COLORS.flat(), ...EXTRA]) if (!PAL.some((o) => rgbD(o, c) < 22)) PAL.push(c);
+for (const c of [...SKY_COLORS.flat(), ...EXTRA]) if (!PAL.some((o) => rgbD(o, c) < 30)) PAL.push(c);
+if (PAL.length > 256) throw new Error(`edo palette ${B.colors.length} plan + extras = ${PAL.length}`);
 registerPalette('plan', buildPalette({ colors: PAL }));
-const ENV = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.02 } }));
+const ENV = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.005 }, grade: { dither: 0.005 } }));
 ENV.areas = ENV.areas ?? [];
 
 const KEYS = /** @type {any[]} */ ([]);
@@ -46,7 +47,7 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
   const idx = [1, 2, 3, 4, 5, 6, 7, 8];
   const plate = (/** @type {number} */ gy, /** @type {number} */ cover) => {
     const P = new Plate(pb.w, pb.h);
-    skyGradient(P, 0, 0, pb.w, pb.h, idx, { seam: 3, warp: 22, curve: 1.0, seed: B.seed, glow: { x: pb.w * 0.5, y: gy, r: pb.w * 0.4, ry: pb.h * 0.45, steps: 3, toward: 'end' } });
+    skyGradient(P, 0, 0, pb.w, pb.h, idx, { seam: 1, warp: 22, curve: 1.0, seed: B.seed, glow: { x: pb.w * 0.5, y: gy, r: pb.w * 0.4, ry: pb.h * 0.45, steps: 3, toward: 'end' } });
     cloudField(P, { top: pb.h * 0.02, bottom: pb.h * 0.55, tones: { shade: 9, body: 10, lit: 11, rim: 12 }, seed: B.seed + 3, cover: cover + 0.15, cell: [pb.w * 0.09, pb.h * 0.15], soft: 0.9, belly: 8, light: [-1, -0.4] });
     return P;
   };
@@ -245,7 +246,7 @@ const scene = (/** @type {any} */ app) => {
       M.ps.update(dt, M.col, M.wind.sample);
     },
     render(/** @type {any} */ r) {
-      if (!clock && KEYS.length && baked) clock = createToneClock(baked.buffers.sky, KEYS, { sweep: 0.9, dir: 'down' });
+      if (!clock && KEYS.length && baked) clock = createToneClock(baked.buffers.sky, KEYS, { sweep: 0.97, dir: 'down' });
       if (clock && clock.set(skyU)) r.updateLayerRect('sky', 0, clock.y0, clock.layer.w, clock.y1 - clock.y0);
       const day = 1 - nightK;
       drawSkyBodies(r, day);
@@ -309,7 +310,7 @@ const scene = (/** @type {any} */ app) => {
   /** the stall's front panel and counter (drawn live so the vendor's legs stand behind it), the bowl on the counter */
   function drawYatai(/** @type {any} */ r) {
     const x0 = Math.round(1.62 * U), x1 = Math.round(1.83 * U), y0 = Math.round(0.645 * H);
-    r.batch.style({ z: Z.ACTOR - 0.05, emis: 0, occ: 0 });
+    r.batch.style({ z: Z.ACTOR - 0.005, emis: 0, occ: 0 });
     r.batch.rect(x0 - 2, y0, x1 - x0 + 4, 3, 0x7c5434);
     r.batch.rect(x0, y0 + 3, x1 - x0, Math.round(0.07 * H), 0x5a3a28);
     for (let x = x0 + 4; x < x1; x += 7) r.batch.rect(x, y0 + 3, 1, Math.round(0.07 * H), 0x44281a);

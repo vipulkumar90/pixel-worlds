@@ -44,11 +44,11 @@
    16760944,
    16772258,
    16772521,
-   2570580,
-   4742524,
-   7111848,
-   9874896,
-   12703994,
+   4412007,
+   7504796,
+   10795220,
+   14479359,
+   15268607,
    2174017,
    4016738,
    5991046,
@@ -69,6 +69,11 @@
    4168280,
    7455876,
    10678193,
+   3687252,
+   6253953,
+   9083312,
+   12175582,
+   15464959,
    1186603,
    2502723,
    3884892,
@@ -137,11 +142,11 @@
     16772521
    ],
    "r6": [
-    2570580,
-    4742524,
-    7111848,
-    9874896,
-    12703994
+    4412007,
+    7504796,
+    10795220,
+    14479359,
+    15268607
    ],
    "r7": [
     2174017,
@@ -172,41 +177,48 @@
     10678193
    ],
    "r11": [
+    3687252,
+    6253953,
+    9083312,
+    12175582,
+    15464959
+   ],
+   "r12": [
     1186603,
     2502723,
     3884892,
     5463924,
     7174284
    ],
-   "r12": [
+   "r13": [
     28288,
     43454,
     4516095,
     8781823,
     9633791
    ],
-   "r13": [
+   "r14": [
     31789,
     2866018,
     7208858,
     9895866,
     10551231
    ],
-   "r14": [
+   "r15": [
     3615511,
     5786162,
     8022608,
     10259828,
     12628377
    ],
-   "r15": [
+   "r16": [
     4747898,
     8499642,
     12580095,
     13762559,
     13959167
    ],
-   "r16": [
+   "r17": [
     8978510,
     12779641,
     16727976,
@@ -1288,7 +1300,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 10795220
   },
   {
    "id": "cloud2",
@@ -1328,7 +1340,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 10795220
   },
   {
    "id": "cloud3",
@@ -1363,7 +1375,7 @@
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 10795220
   },
   {
    "id": "girderA",
@@ -1553,11 +1565,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "dish",
@@ -1577,7 +1589,7 @@
     "of": "dome"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "pattern": {
      "cell": 0.03,
@@ -1589,7 +1601,7 @@
     },
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "beacon",
@@ -1658,11 +1670,11 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "glow0",
@@ -1984,11 +1996,11 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "glow1",
@@ -2310,11 +2322,11 @@
     "pitch": 70
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "glow2",
@@ -2636,11 +2648,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "corWall",
@@ -2718,7 +2730,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -2726,7 +2738,7 @@
     },
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "corDoorR",
@@ -2745,7 +2757,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -2753,7 +2765,7 @@
     },
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "corSeam",
@@ -2795,11 +2807,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 9083312
   },
   {
    "id": "corLight0",
@@ -3161,11 +3173,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "ribs"
   },
   {
@@ -3185,11 +3197,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "ribs"
   },
   {
@@ -3209,11 +3221,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "ribs"
   },
   {
@@ -3233,11 +3245,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "ribs"
   },
   {
@@ -3257,11 +3269,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "ribs"
   },
   {
@@ -3281,11 +3293,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "mullions"
   },
   {
@@ -3305,11 +3317,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "mullions"
   },
   {
@@ -3329,11 +3341,11 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848,
+   "tone": 9083312,
    "group": "mullions"
   },
   {
@@ -3353,11 +3365,11 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "cast": "none"
    },
-   "tone": 7111848
+   "tone": 9083312
   },
   {
    "id": "desk",
@@ -3376,7 +3388,7 @@
     "pitch": 80
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3384,7 +3396,7 @@
     },
     "cast": "form"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "deskTop",
@@ -3403,7 +3415,7 @@
     "pitch": 20
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r11",
     "body": 2,
     "light": {
      "reflect": 0.3,
@@ -3411,7 +3423,7 @@
     },
     "cast": "form"
    },
-   "tone": 7111848
+   "tone": 9083312
   },
   {
    "id": "c1body",
@@ -3429,7 +3441,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r12",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3456,7 +3468,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r13",
     "body": 2,
     "emis": 105,
     "cast": "none"
@@ -3480,7 +3492,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r12",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3531,7 +3543,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r12",
     "body": 2,
     "pattern": {
      "kind": "panels",
@@ -3558,7 +3570,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r13",
+    "ramp": "r14",
     "body": 2,
     "emis": 105,
     "cast": "none"
@@ -3582,7 +3594,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r13",
     "body": 2,
     "emis": 120,
     "cast": "none"
@@ -3605,11 +3617,11 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r6",
+    "ramp": "r7",
     "body": 2,
     "cast": "form"
    },
-   "tone": 7111848
+   "tone": 5991046
   },
   {
    "id": "tankWater",
@@ -3653,7 +3665,7 @@
     "kind": "relief"
    },
    "material": {
-    "ramp": "r14",
+    "ramp": "r15",
     "body": 2,
     "pattern": {
      "kind": "clumps",
@@ -3679,7 +3691,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r15",
+    "ramp": "r16",
     "body": 2,
     "emis": 110,
     "cast": "none"
@@ -3724,7 +3736,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r16",
+    "ramp": "r17",
     "body": 2,
     "emis": 115,
     "cast": "none"
@@ -3856,7 +3868,7 @@
     "of": "cylinderX"
    },
    "material": {
-    "ramp": "r11",
+    "ramp": "r12",
     "body": 2,
     "cast": "form"
    },
@@ -3964,7 +3976,7 @@
     "kind": "flat"
    },
    "material": {
-    "ramp": "r12",
+    "ramp": "r13",
     "body": 2,
     "emis": 100,
     "cast": "none"

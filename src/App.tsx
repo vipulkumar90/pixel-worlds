@@ -16,7 +16,8 @@ export default function App() {
   const world = worlds.find((w) => w.id === id)
   const urlHour = new URLSearchParams(location.search).get('hour')
   const [hour, setHour] = useState(urlHour !== null ? +urlHour : (saved.hour ?? world?.defaultHour ?? 12))
-  const [weather, setWeather] = useState<Weather>(saved.weather ?? 'clear')
+  const urlWeather = new URLSearchParams(location.search).get('weather') as Weather | null
+  const [weather, setWeather] = useState<Weather>(urlWeather ?? saved.weather ?? 'clear')
   const [quality, setQuality] = useState<Quality>(saved.quality ?? 'auto')
   const [paused, setPaused] = useState(false)
   const [hud, setHud] = useState(true)

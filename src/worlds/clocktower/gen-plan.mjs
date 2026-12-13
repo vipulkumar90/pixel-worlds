@@ -135,7 +135,7 @@ for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; add
 // ---------------------------------------------------------------- gears
 const turners = [];
 function gear(id, plane, cx, cy, R, teeth, tooth, spokes, rimW, hubR, ramp = 'iron', body = 2) {
-  const grp = id;
+  const grp = id; rimW = Math.max(rimW, tooth + 4);
   add(`${id}Rim`, plane, poly(ring(cx, cy, R, R - rimW, teeth, tooth)), { kind: 'plane', pitch: 80 }, mat(ramp, body, { pattern: pat('marks', 4), wear: 0.4, cast: 'form' }), { group: grp });
   const sw = Math.max(5, R / 9);
   for (let s = 0; s < spokes; s++) {

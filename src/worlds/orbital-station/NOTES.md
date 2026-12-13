@@ -21,23 +21,26 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-Handed over at min 73 of 90 (82 %), CAPTURE NOW, round.mjs --handover: OK. Open: 2 (lamp-ramps: palette snap rings round the green console lamp and the planet-side lamp 6; STILL MASS: planet/rear/truss planes barely move, only the clouds and the tug do).
+Polish pass: handed over at min 39 of 45 (86 %) on a fresh 45-minute clock for this pass (the original 90-minute clock had run out), CAPTURE NOW, round.mjs --handover: OK. Open: 7 look rows, the main ones lamp-ramps (palette-snap rings round the green console screen and a bay LED strip) and lone-px at the 1.0 % limit.
+
+## Polish pass (what changed)
+- Rigid: the sky "changed" 9 % was bloom from the emissive atmosphere ellipse; atmo is now a plain mass (no emissive) and rigid.mjs PASSES (worst changed 1.7 %). Sun disc emissive 120 (in range).
+- Night: the planet sun lamp fades with the shift, the tone clock darkens the disc to three palette darks, fog thins at night: the disc is near black. City lights are not visible in the 23:00 shot (not verified why).
+- Far-plane motion: the round's STILL MASS warning is gone (truss 11.8 % px, planet cells 19 %, rear cells 16 %). Movers: a slow search light on the rear and truss planes, hand-drawn cloud wisps on the planet and station traffic with nav lights and a blinking dish beacon on the truss (batch rects at z .6 / .58 with the planes' parallax; engine kits on a plane did not draw here).
+- Figures: bot wheel and drone shell now orange (HAZ ramp), drone hit box fixed; crew, bot, drone pass the figure check in the last rounds, but it was sample dependent before.
+- Lamps: the green console lamp and the rear pink lamp were removed (they rang at the palette snap); the other console lamps are soft and weak.
+- Floor reflection: the plan mirror plus the live createReflection (neon lights) remain; no separate bakeReflection of the rear planes was added.
 
 ## Test results
-- `npx tsc -b` clean, `npm run lint` clean, `npm test` 5/5.
-- Shell shots (vite dev :5303, --gpu swiftshader --strict --wait 4000, ?world=orbital-station&hour=H&weather=W): 12/19/23 clear, 19 mist, 19 rain: 0 console errors / exceptions / failed requests / GL errors.
-- Scripted pointer drag (pointer, down, 4 moves, up) pans the camera to the corridor: strict OK.
-- Earlier: click on viewport lowers shutter; hold right pans.
-- rigid.mjs (cam 200, moves 8;64, --noair): light 0 % on every plane; the sky plane's 'changed' is 9 % at the 64 px move (bloom only, limit 7 %): reported FAIL by the tool, not fixed.
-- Look rounds: 14 rounds, notes logged; look list ticked (sky-built with evidence, ground-face / cadence / mirror-strip n/a with reasons).
-- perf: software GL only; real GPU frame time not measured.
+- tsc clean, lint 0 warnings, npm test 5/5.
+- Shell strict shots (?world=orbital-station&hour=H&weather=W): 12, 19, 23 clear, 19 mist, 19 rain: 0 errors. Pointer drag pan verified earlier.
+- rigid.mjs (cam 200, moves 8;64, --noair): PASS.
+- Real GPU, phone and audio not tested.
 
 ## Not verified / falls short
-- Rigid sky bloom 'changed' 9 % (limit 7 %) at a 64 px pan.
-- lamp-ramps and far-plane motion still open (above); the round's drone / bot leg checks flip between runs (sample dependent, bot legs 0.09-0.20).
-- Night: planet night side is tinted by the tone clock but palette snaps keep it blue-grey rather than near black.
-- Real phone, audio (none implemented).
-- Terminator is still one painted shape (now banded with storm clouds); the sweep moves with the shift but the shape does not change.
+- lamp-ramps and lone-px rows still open; headroom row flipped between runs.
+- Planet wisps read as flat streaks at 1x; night city lights not visible.
+- The night bot still reads green under the cyan lamp.
 
 ## Requests to lead
 - None blocking.

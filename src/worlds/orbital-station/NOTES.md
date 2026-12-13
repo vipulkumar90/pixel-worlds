@@ -43,3 +43,9 @@ Handed over at min 37 of 45 (81 %), CAPTURE NOW. Open: none. (Second polish pass
 
 ## Requests to lead
 - None blocking.
+
+## Audio pass (P3)
+- `sound.js`: procedural ambient sound on pixelcore audio (no files). Starts silent; `setMuted(false)` calls `audio.setMuted(false)` + `audio.unlock()` inside the gesture; `setMuted(true)` stops loops (0.12 s fade) and mutes master (20 ms time constant). `destroy()` disposes (closes the AudioContext).
+- Beds: life-support hum, ventilation air (slow gain drift, master low-pass drifting 0.85-2.4 kHz), fish-tank burble + bubble plops (positional), sequenced pad + sparse bell blips (day: A-major warm; eclipse: lower, colder, slower), console beeps, holo chirp on console tap, bot servo loop while rolling, weld crackle while welding, steam hiss per active vent jet, mist hiss, sprinkler loop + drips in rain, shutter motor loop + thunk, bot tap beep.
+- Levels (`__px.audio.render`, 10 s): hour 12 peak -6.0 / rms -18.4 dBFS; hour 23 -7.8 / -20.0; rain -7.4 / -19.4; mist -7.4 / -19.4; stress (all events at once) peak -4.2 / rms -16.8.
+- Not verified: listening by ear, real device output, weld crackle in a render (bot not welding in the test window), phone.

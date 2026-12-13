@@ -99,8 +99,7 @@ S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form
 S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x4a5878, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
-  ...[[538, 214, 0xdff6ff, 0.3], [642, 214, 0xffe8c0, 0.25], [804, 214, 0xdfffe8, 0.3], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
-  lamp(rear.b(270, 100, 0, 0)[0], 100 / H, 'rear', 0xff5ab8, 0.5),
+  ...[[538, 214, 0xdff6ff, 0.3], [642, 214, 0xffe8c0, 0.25], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
   lamp(1090 / W, 104 / H, 'play', 0xffc070, 0.5),
   lamp(planet.b(838, 126, 0, 0)[0], 126 / H, 'planet', 0xfff0d0, 0.6),
   lamp(660 / W, 330 / H, 'play', 0x44e8ff, 0.45),

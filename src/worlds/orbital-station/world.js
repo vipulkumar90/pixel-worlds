@@ -49,9 +49,9 @@ const LIGHTS = B.lamps.map((l, i) => {
     const b = B.layerOf[s.plane] === l.layer && !s.figure && planShapeBox(s.shape), u = b && l.x / w - b[0], v = b && l.y / h - b[1];
     if (b && u >= 0 && u <= b[2] && v >= 0 && v <= b[3]) on[/light|opening/.test(s.role) ? 0 : 1]++;
   }
-  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 3 ? { soft: true, intensity: 0.1 } : {}) };
+  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 2 ? { soft: true, intensity: 0.1 } : {}) };
 });
-const SCREEN_LAMPS = [0, 1, 2];     // console screens: they blink
+const SCREEN_LAMPS = [0, 1];     // console screens: they blink
 const baseI = LIGHTS.map((l) => l.intensity ?? 1);
 
 // ---- stars, painted into the sky layer (unlit space) ------------------------------------------------------------
@@ -62,7 +62,7 @@ const STARS = {
     pb.brush({ z, occ: 0, emis: 0, nx: 0, ny: 0 });
     let s = 12345;
     const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 70; i++) {
       const x = Math.floor(rnd() * pb.w), y = Math.floor(rnd() * pb.h * 0.7), c = [0xffffff, 0xbcd4ff, 0xffe8c0][i % 3];
       pb.rect(x, y, i % 11 === 0 ? 2 : 1, i % 11 === 0 ? 2 : 1, c);
     }
@@ -209,7 +209,7 @@ function drawSigns(r, tick) {
   b.rect(cx - 12, cy, 25, 1, DK_GR); b.rect(cx, cy - 6, 1, 13, DK_GR);
   for (let d = 2; d < 12; d += 2) b.rect(cx + Math.round(Math.cos(a) * d), cy + Math.round(Math.sin(a) * d * 0.5), 2, 1, DK_GR);
   // wall status LEDs, each on its own beat
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 10; i++) {
     const x = [326, 336, 346, 356, 366, 376, 386, 396, 982, 990, 998, 1190, 1200, 1210][i], y = i < 8 ? 52 : 100 + (i % 3) * 6, on = (hash(i + 90) + Math.floor(t * (0.7 + (i % 4) * 0.4))) % 5 > 1;
     if (on) b.rect(x, y, 2, 2, [0x44e8ff, 0xffb040, 0x6dff9a][i % 3]);
   }
@@ -292,11 +292,11 @@ function scene(app) {
     const stE = makeStyle({ z: tz - 0.004, occ: 0, emis: 140, emisGI: null, outline: null, shade: 'flat' });
     const px = cx * 0.65;                        // planet plane: world x = layer x + cam * (1 - parallax)
     r.batch.style(stP);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 10; i++) {
       const w = 50 + (i * 37) % 50, sp = 3 + (i % 4) * 1.6, span = 340 - w;
-      const lx = 295 + ((i * 131 + T * sp) % span), y = 100 + ((i * 29) % 75), t = (T * 0.1 + i) % 1;
+      const lx = 295 + ((i * 131 + T * sp) % span), y = 90 + ((i * 29) % 100), t = (T * 0.1 + i) % 1;
       const x = Math.round(lx + px);
-      r.batch.rect(x + 10, y, w - 20, 4, 0x2c6aa0); r.batch.rect(x, y + 4, w, 5, 0x4a8cc4); r.batch.rect(x + 14, y + 9, w - 30, 3, 0x1a4a78);
+      r.batch.rect(x + 10, y, w - 20, 5, 0x2f6fa8); r.batch.rect(x, y + 5, w, 7, 0x3f82bc); r.batch.rect(x + 14, y + 12, w - 30, 4, 0x2a639a);
       if (t < 0) break;
     }
     const tx = cx * 0.4;

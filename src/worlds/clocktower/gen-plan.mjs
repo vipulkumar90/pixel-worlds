@@ -62,7 +62,7 @@ function wallOutline() {
   out.push([W, 0], [W, H], [0, H]);
   return out;
 }
-add('wall', 'back', poly(wallOutline()), { kind: 'relief', ridged: { along: 'v', period: 0.025, profile: 'step' }, facet: { cell: 0.11 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
+add('wall', 'back', poly(wallOutline()), { kind: 'relief', ridged: { along: 'v', period: 0.025, profile: 'step' }, facet: { cell: 0.06 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
 // brick arch and a lighter stone lintel round the open window
 add('wallArch', 'frame', poly((() => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 30, 52 + Math.sin(t) * 30]); } for (let i = 14; i >= 0; i--) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 24, 52 + Math.sin(t) * 24]); } return a; })()), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
 

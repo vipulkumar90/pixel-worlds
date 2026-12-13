@@ -6,7 +6,8 @@ import { detectLang, t, worldTitle, type Lang } from './shared/i18n'
 import type { Quality, Weather, WorldHandle } from './shared/types'
 
 const KEY = 'pw-settings'
-interface Saved { world?: string; hour?: number; weather?: Weather; quality?: Quality; lang?: Lang }
+interface Saved { world?: string; hour?: number; weather?: Weather; quality?: Quality; lang?: Lang; muted?: boolean }
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const load = (): Saved => {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
@@ -29,25 +30,33 @@ export default function App() {
   const [weather, setWeather] = useState<Weather>((params.get('weather') ?? saved.weather ?? 'clear') as Weather)
   const [quality, setQuality] = useState<Quality>(QUALITIES.includes(saved.quality as Quality) ? (saved.quality as Quality) : 'auto')
   const [lang, setLang] = useState<Lang>(saved.lang === 'en' || saved.lang === 'ja' ? saved.lang : detectLang())
+  const [muted, setMuted] = useState(saved.muted !== false)   // silent until the user turns sound on
   const [paused, setPaused] = useState(false)
   const [hud, setHud] = useState(true)
   const [picking, setPicking] = useState(params.get('world') === null && !saved.world)
   const [readyId, setReadyId] = useState<string>()
   const handle = useRef<WorldHandle>(null)
   const userPaused = useRef(false)
+  const mutedRef = useRef(muted)
+  useEffect(() => { mutedRef.current = muted }, [muted])
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality, lang })) } catch { /* private mode or full */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality, lang, muted })) } catch { /* private mode or full */ }
     handle.current?.setTime(hour)
     handle.current?.setWeather(world && (['clear', ...world.weather] as Weather[]).includes(weather) ? weather : 'clear')
     handle.current?.setQuality(quality)
     document.documentElement.lang = lang
-  }, [id, hour, weather, quality, lang, world])
+    handle.current?.setMuted?.(muted)
+  }, [id, hour, weather, quality, lang, world, muted])
 
   const onReady = useCallback((h: WorldHandle, worldId: string) => {
     handle.current = h
-    userPaused.current = false
-    setPaused(false)
+    h.setMuted?.(mutedRef.current)
+    // reduced motion: start paused (one still frame is already drawn); the user can press play
+    const still = reduceMotion()
+    userPaused.current = still
+    if (still) h.pause(true)
+    setPaused(still)
     setReadyId(worldId)
   }, [])
 
@@ -91,6 +100,7 @@ export default function App() {
     <>
       <WorldHost world={world} opts={{ hour, weather: effWeather, quality }} lang={lang} onReady={onReady} />
       {readyId !== world.id && <div className="boot" role="status">{t(lang, 'loading')} {title}…</div>}
+      {paused && reduceMotion() && <p className="note" role="status">{t(lang, 'reduced')}</p>}
       <p className="rotate" aria-hidden="true">{t(lang, 'rotate')}</p>
       <button className="hudtoggle" onClick={() => setHud((v) => !v)} aria-label={t(lang, 'controls')} aria-pressed={hud}>
         {hud ? '×' : '☰'}
@@ -112,6 +122,7 @@ export default function App() {
             {(['auto', 'high', 'med', 'low'] as const).map((q) => <option key={q} value={q}>{t(lang, q)}</option>)}
           </select>
           <button onClick={togglePause}>{t(lang, paused ? 'play' : 'pause')}</button>
+          <button aria-pressed={!muted} onClick={() => setMuted((m) => !m)}>{muted ? '🔇' : '🔊'} {t(lang, 'sound')}</button>
           <button onClick={fullscreen}>{t(lang, 'full')}</button>
           <button onClick={() => setLang(lang === 'en' ? 'ja' : 'en')} aria-label={t(lang, 'language')}>{lang === 'en' ? '日本語' : 'EN'}</button>
         </div>

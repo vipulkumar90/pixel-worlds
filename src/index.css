@@ -31,3 +31,4 @@ html, body, #root { margin: 0; height: 100%; background: #000; overflow: hidden;
 @media (orientation: portrait) and (max-width: 640px) { .rotate { display: block; } }
 .host canvas:focus-visible { outline: 2px solid #e8b86a; outline-offset: -4px; }
 @media (pointer: coarse) { .hud button, .hud select { min-height: 44px; min-width: 44px; } .hudtoggle { width: 44px; height: 44px; } }
+.note { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: min(560px, calc(100vw - 100px)); margin: 0; padding: 8px 12px; background: rgb(12 10 16 / .78); color: #eadfcb; border: 1px solid #fff2; border-radius: 8px; font-size: 13px; text-align: center; }

@@ -21,6 +21,8 @@ export interface WorldHandle {
   setTime(hour: number): void
   setWeather(w: Weather): void
   setQuality(q: Quality): void
+  /** Optional ambient audio. Worlds start silent; the shell calls this on a user gesture (autoplay policy). */
+  setMuted?(muted: boolean): void
   pause(on: boolean): void
   isPaused(): boolean
   destroy(): void

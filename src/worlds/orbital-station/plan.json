@@ -610,6 +610,10 @@
    "material": {
     "ramp": "r4",
     "body": 2,
+    "pattern": {
+     "cell": 0.04,
+     "kind": "streaks"
+    },
     "cast": "none"
    },
    "tone": 1321290
@@ -1371,19 +1375,15 @@
     "of": "cylinder"
    },
    "material": {
-    "ramp": "r8",
+    "ramp": "r1",
     "body": 2,
     "pattern": {
      "cell": 0.012,
      "kind": "tiles"
     },
-    "light": {
-     "reflect": 0.3,
-     "gloss": 0.6
-    },
     "cast": "none"
    },
-   "tone": 2375802
+   "tone": 461342
   },
   {
    "id": "solar2",
@@ -1419,10 +1419,6 @@
     "pattern": {
      "cell": 0.012,
      "kind": "tiles"
-    },
-    "light": {
-     "reflect": 0.3,
-     "gloss": 0.6
     },
     "cast": "none"
    },
@@ -4349,8 +4345,8 @@
    },
    {
     "plane": "play",
-    "color": 16767072,
-    "radius": 0.35,
+    "color": 16760944,
+    "radius": 0.3,
     "x": 0.5015625,
     "y": 0.5944444444444444
    },
@@ -4412,7 +4408,7 @@
    },
    {
     "axis": "y",
-    "line": 0.094,
+    "line": 0.144,
     "plane": "truss"
    },
    {

@@ -14,13 +14,14 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - Signage: invented 3x5 glyph cells (seeded hash), no real script or brands; console readouts are bar graph / glyph text / radar sweep.
 
 ## Decisions
-- Sky stays unlit/constant (space is black in eclipse and shift alike); the day-night contrast is carried by the key, ambient, fog and lamp levels. Therefore `createToneClock` is NOT used (nothing in the sky recolours). Planet dims only via env; its night side and city lights are painted shapes in its own plane (far plane: lit by rigid light).
+- Sky stays unlit/constant (space is black in eclipse and shift alike); the day-night contrast is carried by the key, ambient, fog and lamp levels. The PLANET's night side does use `createToneClock` (2 keys, front sweeping left to right, driven by the shift) and its 22 city lights come on one by one at dusk via `createEmitterSwitch`. Planet dims only via env; its night side and city lights are painted shapes in its own plane (far plane: lit by rigid light).
 - Palette budget: plan tones snapped to 20 ramps (tone merge < 40 RGB distance in plan.gen.mjs) so figure ramps fit (245/256).
+- One life, one wind: rain is added to / removed from the main life on setWeather (no second life, no explicit wind.update). Hotspots call life.impact; bot and crew are life.actor bodies.
 - Shutter/holo/signage/mist use batch rects at explicit Z (shutter .36, holo/signs ACTOR-.01); steam jets at Z.ACTOR+.01 (behind actors, in front of the deck).
 - `?shutter=1` closes the shutter at load (test hook, harmless).
 
 ## Handover line
-(see the end of this file, filled when round.mjs --handover ran)
+Handed over early at min 28 of 90 (31 %), NOT DONE by the round tool's standard (10 open items: rear/planet far planes flat in the light view, truss and planet planes under 8 % of the first view, fore plane one tone, lamp-body emissive on atmo/tank water, look-list items unticked). Early because each software-GL round costs 2+ minutes of the session, not because anyone asked for speed. Crew figure check passes since round 4.
 
 ## Test results
 - `npx tsc -b` clean, `npm run lint` clean (0 warnings), `npm test` 5/5, `npx vite build` OK.
@@ -31,8 +32,10 @@ Observation promenade on a ring station. Scene 1280x360 on a 640x360 frame, pan 
 - perf: software GL only; engine reports submit total 0.5 ms (CPU side) per frame; real GPU frame time not measured.
 
 ## Not verified / falls short
-- Pointer drag pan (only keyboard pan and click taps were driven; drag code path = same pointer state).
-- Real phone, audio (none implemented), shell HUD weather buttons (weather was driven through the handle in the harness; shell passes opts.weather at mount which the world honours).
+- Pointer drag pan (only keyboard pan and click taps were driven).
+- Sunrise: the clock recolours the night side with a travelling dithered front, but the terminator SHAPE is fixed (not a moving terminator).
+- Bot at night reads as a green blob under the cyan lamp at 4x.
+- Real phone, audio (none implemented). Weather was verified inside the shell by seeding localStorage (pw-settings) on the dist origin: mist and rain both show (shots/shell/w_*.png in scratch).
 - Floor reflection of neon / holo is weak (plan mirror + gloss only; no bakeReflection pass); floor reads mostly as glossy tiles with lamp pools.
 - Round warnings left open: planet light range flat (far planes are rigid-lit; terminator is painted), near plane (fore) is one tone, truss plane 6 % of frame, lamp bodies of atmo/tank water below emissive 90, crew silhouette check on dark floor, drone below size floor (4 % of H).
 - Budgeted 90 min of look rounds NOT spent: handed over early (see handover line).

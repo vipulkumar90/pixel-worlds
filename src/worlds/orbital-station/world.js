@@ -5,7 +5,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear, rampFrom,
   planShapeBox, blendEnv, shapeOf, formOf, materialOf, paintSurface, makeStyle, Z,
   createFigure, createBiped, contactShadow, createWind, createLife, createStrands, createBlades, createNet,
-  createRotor, createDrifter, createCloudDrift, createJet, createWeather, createParticles, defineEmitters, createCollider,
+  createRotor, createDrifter, createCloudDrift, createToneClock, createEmitterSwitch, createJet, createWeather, createParticles, defineEmitters, createCollider,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -15,10 +15,11 @@ const SEED = 7;
 const SCENE_W = plan.scene[0];
 
 // ---- palette: the plan's tones + the ramps of everything live -------------------------------------------------
+const NIGHT_DAY = 0x14294a, NIGHT_ECLIPSE = 0x060d1c;
 const OUT = 0x0a0c11, DK_CY = 0x0c5a6a, DK_AM = 0x6a4410, DK_GR = 0x14683c, DK_PK = 0x70104a;
 const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
 const SUIT = rampFrom([0x4a1c08, 0xa8481a, 0xee7a2c, 0xffb870, 0xffe2b8], 5);
-const TROU = rampFrom([0x1c2234, 0x4a5a78, 0x8ea0bc], 5);
+const TROU = rampFrom([0x4a4a5c, 0x9a9aae, 0xe4e4f0], 5);
 const HAIR = rampFrom([0x0e0a12, 0x2a2038, 0x4c3a66], 4);
 const BOT = rampFrom([0x2c3440, 0x6a788c, 0xaebccc, 0xf0f6fc], 5);
 const HAZ = rampFrom([0x5a3200, 0xb06a00, 0xf0a020, 0xffd860], 4);
@@ -221,7 +222,7 @@ function scene(app) {
   const ps = createParticles({ capacity: 1024, seed: SEED });
   const EM = defineEmitters(ps, { sparks: { colors: SPARK }, drips: { preset: 'drip', colors: RAIN } });
   const col = createCollider({ rects: [[0, 306, SCENE_W, 60]] });
-  let hits = 0, life, wxLife, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
+  let clock = null, citySw = null, planetBuf = null, planetLayer = null, nightPx = 0, hits = 0, life, rainKit = null, bot, crew, drone, tick = 0, weather = 'clear', shutter = 0, shutterGoal = 0, holoPop = 0, poke = 0, flash = 0;
   const bursts = [];       // vent bursts: { jet, left }
   const mistKits = [];
   const ptr = { down: false, sx: 0, cam0: 0, moved: false };
@@ -229,7 +230,6 @@ function scene(app) {
 
   function build() {
     life = createLife({ wind, particles: ps, events: app.events, collider: col, emit: EM, view: [W, H], seed: SEED, layers: B.stack });
-    wxLife = createLife({ wind, particles: ps, events: app.events, collider: col, emit: EM, view: [W, H], seed: SEED + 1, layers: B.stack });
     // cables swaying from the tray, a banner, the bay's vines, the fan on the rear wall: one wind
     for (const [x, len] of [[500, 34], [548, 26], [820, 40], [844, 30], [250, 36], [1060, 30]]) life.add(createStrands({ x, y: 34, w: 0, len, preset: x > 800 ? 'chain' : 'rope', colors: CABLE, seed: x }));
     life.add(createNet({ x: 488, y: 40, w: 22, h: 34, cols: 4, rows: 6, pin: 'top', preset: 'banner', colors: BANNER, fill: true }));
@@ -255,19 +255,45 @@ function scene(app) {
       k.on = false; life.add(k); mistKits.push(k);
     }
     // sprinkler weather
-    wxLife.add(createWeather(ps, { kind: 'rain', density: 2.2, collider: col, colors: RAIN, view: [W, H], seed: 5, lit: true }));
     bot = createBot(); crew = createCrew(); drone = createDrone();
     if (app.param?.('shutter', false)) shutterGoal = 1;   // test hook: start with the blast shutter closing
     drone.update(0);
   }
 
-  function setLevels() { for (const k of mistKits) k.on = weather === 'mist'; }
+  /** the planet's night side recolours with the shift (createToneClock, front sweeping left to right) and its city lights come on one by one at dusk */
+  function initPlanet(baked) {
+    planetBuf = baked.buffers.planet; planetLayer = baked.layers.find((l) => l.name === 'planet');
+    const { w, h, albedo, aux } = planetBuf, d = new Uint8Array(w * h);
+    nightPx = 0;
+    for (let i = 0; i < w * h; i++) { const k = i * 4; if (aux[k] !== 0 && ((albedo[k] << 16) | (albedo[k + 1] << 8) | albedo[k + 2]) === NIGHT_DAY) { d[i] = 1; nightPx++; } }
+    const plate = { w, h, d };
+    clock = createToneClock(planetBuf, [{ plate, colors: [NIGHT_DAY] }, { plate, colors: [NIGHT_ECLIPSE] }], { sweep: 0.85, dir: 'right' });
+    citySw = null;
+  }
+  function planetTick(r) {
+    if (!clock) return;
+    const n = app.__night ?? 0;
+    if (clock.set(n)) r.updateLayerRect?.('planet', 0, clock.y0, planetBuf.w, clock.y1 - clock.y0);
+    if (!citySw) {
+      const rects = plan.shapes.filter((s) => s.id.startsWith('city')).map((s) => { const [x, y, bw] = s.shape.box; return { x: Math.round(x * planetBuf.w), y: Math.round(y * planetBuf.h), w: Math.max(2, Math.round(bw * planetBuf.w)), h: 2 }; });
+      citySw = createEmitterSwitch(app.renderer, planetLayer, rects, { off: NIGHT_DAY });
+      citySw.setAll(() => 0);
+    }
+    citySw.setAll((i) => Math.max(0, Math.min(1, n * 3 - 0.9 - (i % 9) * 0.1)));
+  }
+  function setLevels() {
+    if (!life) return;
+    for (const k of mistKits) k.on = weather === 'mist';
+    // sprinkler rain joins the ONE life (and its one wind) only while it rains
+    if (weather === 'rain' && !rainKit) rainKit = life.add(createWeather(ps, { kind: 'rain', density: 2.2, collider: col, colors: RAIN, view: [W, H], seed: 5, lit: true }));
+    else if (weather !== 'rain' && rainKit) { life.remove(rainKit); rainKit = null; }
+  }
 
   function hotspot(wx, wy) {
     const [cx0, cy0, cx1, cy1] = HOT.consoles;
-    for (const v of bursts) if (Math.hypot(wx - (v.x + 14), wy - (HOT.vents[bursts.indexOf(v)][1] - 12)) < 30) { v.left = 90; v.jet.on = true; app.events.emit('vent', { x: v.x + 14, y: HOT.vents[bursts.indexOf(v)][1] }); return 'vent'; }
-    if (Math.abs(wx - bot.s.x) < 22 && wy > bot.s.y - 44 && wy < bot.s.y + 6) { bot.s.beep = 50; bot.s.dir = -bot.s.dir; bot.s.wait = 0; flash = 24; return 'bot'; }
-    if (wx > cx0 && wx < cx1 && wy > cy0 && wy < cy1) { holoPop = 240; poke = 120; flash = 30; return 'console'; }
+    for (const v of bursts) if (Math.hypot(wx - (v.x + 14), wy - (HOT.vents[bursts.indexOf(v)][1] - 12)) < 30) { v.left = 90; v.jet.on = true; life.impact(v.x + 14, HOT.vents[bursts.indexOf(v)][1] - 20, 60, 180); return 'vent'; }
+    if (Math.abs(wx - bot.s.x) < 22 && wy > bot.s.y - 44 && wy < bot.s.y + 6) { bot.s.beep = 50; bot.s.dir = -bot.s.dir; bot.s.wait = 0; flash = 24; life.impact(bot.s.x, bot.s.y - 20, 40, 140); return 'bot'; }
+    if (wx > cx0 && wx < cx1 && wy > cy0 && wy < cy1) { holoPop = 240; poke = 120; flash = 30; life.impact(wx, 40, 90, 150); return 'console'; }
     if (wx > HOT.tankBox[0] && wx < HOT.tankBox[2] && wy > HOT.tankBox[1] && wy < HOT.tankBox[3]) { flash = 18; return 'tank'; }
     if (wx > HOT.window[0] && wx < HOT.window[2] && wy > HOT.window[1] && wy < HOT.window[3]) { shutterGoal = shutterGoal ? 0 : 1; return 'shutter'; }
     return null;
@@ -287,15 +313,15 @@ function scene(app) {
 
   function step(dt) {
     tick++;
+    life.actor({ x: bot.s.x - 14, y: bot.s.y - 36, w: 28, h: 36 }, bot.s.dir * 24, 0);
+    life.actor({ x: crew.x - 8, y: crew.y - 46, w: 16, h: 46 }, 0, 0);
     const ev = bot.step();
     if (ev === 'weld') ps.burst(EM.sparks, Math.round(bot.s.x) + (bot.s.dir > 0 ? 1 : -1) * Math.round(bot.s.tip[0]), Math.round(bot.s.y) - Math.round(bot.s.tip[1]), 4, -90, 0, 0, 120);
     drone.update(tick);
     for (const v of bursts) if (v.left > 0 && --v.left === 0) v.jet.on = false;
     if (holoPop > 0) holoPop--; if (poke > 0) poke--; if (flash > 0) flash--;
     if (shutter !== shutterGoal * 8 && tick % 3 === 0) shutter += shutterGoal ? 1 : -1;
-    wind.update?.(dt);
     life.update(dt, camera);
-    if (weather === 'rain') wxLife.update(dt, camera);
     ps.update(dt, col, wind.sample);
   }
 
@@ -315,12 +341,14 @@ function scene(app) {
       app.renderer.preloadPalette('plan');
       app.setLayers(baked);
       build();
+      initPlanet(baked);
       setLevels();
       step(0);
     },
     update(dt) { updatePointer(app); step(dt); },
     time(t) { for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); },
     render(r) {
+      planetTick(r);
       life.draw(r.batch, 0, r.camera);
       // station crew and machines
       crew.draw(r, poke);
@@ -338,7 +366,6 @@ function scene(app) {
       }
       life.draw(r.batch, 1);
       life.drawFx(r.fx);
-      if (weather === 'rain') { wxLife.drawFx(r.fx); wxLife.draw(r.batch, 1); }
       ps.drawInto(r.batch, r.fx);
       life.lights(r);
       for (let i = 0; i < LIGHTS.length; i++) {
@@ -351,7 +378,7 @@ function scene(app) {
       r.addLight({ name: 'drone', x: Math.round(drone.s.x) + drone.s.face * 5, y: Math.round(drone.s.y) - 6, layer: 'play', color: hexToLinear(0xcff4ff), radius: S.px(40), kind: 'point', soft: true, intensity: 0.5 });
       r.addLight({ name: 'bot', x: bx + bot.s.eyeX, y: by + bot.s.eyeY, layer: 'play', color: hexToLinear(bot.s.beep ? 0xffd860 : 0x44e8ff), radius: S.px(26), kind: 'point', soft: true, intensity: bot.s.beep || flash ? 0.9 : 0.4 });
     },
-    inspect: () => ({ warnings: [...B.warnings, ...(life?.warnings ?? [])], lamps: LIGHTS.length, weather, cam: camera.x, shutter, shutterGoal, ptr: [app.input.pointer.x, app.input.pointer.y, ptr.down, ptr.moved, hits], life: { ...(life?.stats ?? {}) } }),
+    inspect: () => ({ warnings: [...B.warnings, ...(life?.warnings ?? [])], lamps: LIGHTS.length, weather, cam: camera.x, shutter, nightPx, shutterGoal, ptr: [app.input.pointer.x, app.input.pointer.y, ptr.down, ptr.moved, hits], life: { ...(life?.stats ?? {}) } }),
     boxes: () => [
       { name: 'crew', x: crew?.x - 12, y: crew?.y - 48, w: 26, h: 50 },
       { name: 'bot', x: bot ? bot.s.x - 14 : 0, y: bot ? bot.s.y - 36 : 0, w: 30, h: 38 },

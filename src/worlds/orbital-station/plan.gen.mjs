@@ -64,8 +64,8 @@ S({ id: 'bayBench', plane: 'play', box: Pl.b(76, 236, 384, 26), tone: hullD, for
 wall('hdrWin', [480, 24, 380, 16], { tone: hullD });
 wall('wallR1', [860, 24, 90, 238]); wall('wallR2', [950, 24, 60, 238]); wall('corTop', [1010, 24, 160, 60], { tone: hullD }); wall('wallR3', [1170, 24, 110, 238]);
 for (const [i, x] of [20, 462, 858, 948, 1176].entries()) S({ id: 'rib' + i, plane: 'play', box: Pl.b(x, 28, 10, 230), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'ribs' });
-for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play', box: Pl.b(x, 40, 12, 192), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'mullions' });
-S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' } });
+for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play', box: Pl.b(x, 40, 12, 192), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'mullions', cast: 'none' });
+S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x7d8ca3, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
 S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.3, gloss: 0.6 });
 for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffb040, 'c2'], [762, 0x6dff9a, 'c3']]) {

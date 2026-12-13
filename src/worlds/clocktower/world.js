@@ -8,7 +8,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createPart, createWarp, liftArt, blendEnv, rampFrom, mixRamps, Z,
   createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createParticles, defineEmitters, createAmbience, veilTones,
-  createCollider, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
+  createCollider, createJet, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -31,10 +31,12 @@ const MIST = rampFrom([0x3a2c44, 0x5e4a60, 0x8a7078], 4);
 const MOTE = [0xd8a860, 0xf4d090, 0xfff0c8];
 const RAINC = [0x9aa8c8, 0xd0d8ee];
 const MISTC = 0xa88ea0;
+const CAT = [0x241c2c, 0x4e4058, 0x8a7480, 0xc8a890];
+const STEAM = [0x5a4a5e, 0x9a8494, 0xd8c4c0];
 const MISTV = { levels: 3, cell: [56, 9], grain: 0.75, edge: 0.9, wrap: 8, seed: 1 };
 const MOON = [0.38, 0.5, 1.0];
 const moonLit = mixRamps([RAMP.glow, RAMP.brick, RAMP.timber, RAMP.iron, RAMP.stone], [MOON.map((c) => c * 0.8)], { fill: [0.05, 0.06, 0.1], steps: 4 });
-registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], ...moonLit] }));
+registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], STEAM, CAT, ...moonLit] }));
 
 // ---- light: three envs (noon, dusk = the plan's, night); blended by the hour -------------------------------------
 const base = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.02 } }));
@@ -130,6 +132,11 @@ const ROUTE = [
 ];
 const ROUTE_T = ROUTE.reduce((a, r) => a + /** @type {number} */ (r[0]), 0);
 let leverFired = false;
+function resetState() {
+  state.t = 0; state.tick = 0; state.spin = 0; state.bell = 0; state.lever = 0; leverFired = false;
+  for (const b of BIRD) b.t0 = -1e9;
+  lampSet.fill(1); lampOn.fill(1);
+}
 /** @type {() => void} */ let weatherHook = () => {};
 
 /** @param {any} baked @param {any} events */
@@ -162,6 +169,7 @@ function createMovers(baked, events) {
       parts[m.shape] = life.add(createPart({ ...on, art, x: bx + px, y: by + py, pivot: [px, py], angles: 48 }));
     }
   }
+  life.add(createJet({ x: 424, y: 279, dir: -90, len: 46, idle: 3.5, tell: 0.5, active: 1.4, preset: 'steam', colors: STEAM }));
   // dust motes in the window beam and round the lamps
   const amb = life.add(createAmbience(ps, [
     { source: 'view', emit: 'dust', colors: MOTE, rate: 4 },
@@ -277,6 +285,23 @@ const scene = (app) => {
     }
   };
 
+  const drawCat = (/** @type {any} */ r) => {
+    const b = r.batch, t = state.t, x = 236, y = 304, a = (t % 14) > 11 ? 1 : 0;   // a stretch every 14 s
+    b.style(makeStyle({ z: Z.ACTOR + 0.02, occ: 0, emis: 0, outline: null, shade: 'flat' }));
+    const sw = Math.round(3 * Math.sin(t * 1.3)), tw = Math.floor(t * 3) % 2;
+    b.line(x - 7, y - 4, x - 13 + sw, y - 8 - sw, 2, CAT[1]);
+    b.line(x - 13 + sw, y - 8 - sw, x - 14 + sw * 2, y - 13 - sw, 2, CAT[1]);
+    b.ellipse(x, y - 5, 8, 4.5 - a, 0, CAT[1]);
+    b.ellipse(x - 4, y - 5, 4.5, 4.5 - a, 0, CAT[0]);
+    b.ellipse(x + 2, y - 4, 4, 2, 0, CAT[2]);
+    b.rect(x + 3, y - 2, 3, 2, CAT[2]); b.rect(x - 6, y - 2, 3, 2, CAT[0]);
+    b.circle(x + 8, y - 9 + a * 3, 3.6, CAT[1]);
+    b.tri(x + 5, y - 11 + a * 3, x + 6, y - 15 + a * 3 + tw, x + 8, y - 12 + a * 3, CAT[0]);
+    b.tri(x + 9, y - 12 + a * 3, x + 11, y - 15 + a * 3, x + 11, y - 10 + a * 3, CAT[0]);
+    if ((t % 6) < 5.7) b.rect(x + 9, y - 10 + a * 3, 1, 1, CAT[3]);
+    b.rect(x + 10, y - 8 + a * 3, 1, 1, CAT[2]);
+  };
+
   const drawHands = (/** @type {any} */ r) => {
     const hh = state.hour, mn = (hh % 1) * 60;
     const aMin = (mn / 60) * Math.PI * 2, aHr = ((hh % 12) / 12) * Math.PI * 2;
@@ -295,6 +320,7 @@ const scene = (app) => {
   const scene = {
     camera: { x: 0, y: 0 },
     enter() {
+      resetState();
       const baked = bakeScene({ layers: B.stack.layers, stages: [...B.stages, skyStage], view: [W, H], size: B.size, seed: B.seed });
       app.renderer.setEnvironment(env);
       app.renderer.preloadPalette('plan');
@@ -306,13 +332,14 @@ const scene = (app) => {
     },
     update() { step(STEP); },
     /** @param {number} t */
-    time(t) { M.life.reset(); state.t = 0; state.tick = 0; for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); step(0); },
+    time(t) { M.life.reset(); resetState(); setWeatherKits(); for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); step(0); },
     /** @param {any} r */
     render(r) {
       if (SKYCLOCK && state.skyU !== undefined && SKYCLOCK.set(state.skyU)) r.updateLayerRect('sky', 0, SKYCLOCK.y0, W, SKYCLOCK.y1 - SKYCLOCK.y0);
       M.life.draw(r.batch, 0, r.camera);
       drawHands(r);
       drawBirds(r);
+      drawCat(r);
       // keeper
       pose.legs = kout.legs === 'walk' || kout.legs === 'climb' ? 'walk' : 'stand';
       pose.stride = stride; pose.turn = kout.turn;

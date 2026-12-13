@@ -25,7 +25,7 @@ const HAIR = rampFrom([0x0e0a12, 0x2a2038, 0x4c3a66], 4);
 const BOT = rampFrom([0x2c3440, 0x6a788c, 0xaebccc, 0xf0f6fc], 5);
 const HAZ = rampFrom([0x5a3200, 0xb06a00, 0xf0a020, 0xffd860], 4);
 const WHEEL = rampFrom([0x2a4a6a, 0x4a86b8, 0x9ad8ff], 3);
-const DRONE = rampFrom([0x2c3444, 0x6a7890, 0xb4c0d4, 0xeef4fa], 4);
+const DRONE = rampFrom([0x141a28, 0x34425c, 0x6a7ea4, 0xb0c4e8], 4);
 const CLOUDC = [0x9fb8d4, 0xd4e4f4, 0xffffff];
 const STEAM = [0xe8f0fa, 0xb4c4d8, 0x7488a8];
 const HOLO = [0x1c6a88, 0x44e8ff, 0xcffaff];
@@ -164,7 +164,7 @@ function createDrone() {
   function draw(r) {
     POSE.turn = s.face; fig.begin(POSE);
     fig.z(-1); fig.capsule(-Hh * 0.45, Hh * 0.62, -Hh * 0.7, Hh * 0.72, Hh * 0.05, Hh * 0.04, P.fin);
-    fig.z(0); fig.solid(0.8); fig.ellipse(0, Hh * 0.5, Hh * 0.42, Hh * 0.26, P.shell); fig.solid(0);
+    fig.z(0); fig.solid(0.8); fig.ellipse(0, Hh * 0.5, Hh * 0.5, Hh * 0.32, P.shell); fig.solid(0);
     fig.capsule(-Hh * 0.1, Hh * 0.78, Hh * 0.1, Hh * 0.78, Hh * 0.03, Hh * 0.03, P.fin);
     fig.finish();
     const rx = Math.round(s.x), ry = Math.round(s.y);

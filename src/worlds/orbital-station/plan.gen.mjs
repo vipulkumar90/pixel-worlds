@@ -39,7 +39,7 @@ S({ id: 'girderB', plane: 'truss', box: truss.b(690, 20, 16, 220), tone: 0x4b597
 S({ id: 'solar1', plane: 'truss', outline: truss.o([790, 44], [880, 34], [880, 120], [790, 134]), tone: 0x0f1d40, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'solar2', plane: 'truss', outline: truss.o([500, 150], [680, 140], [680, 236], [500, 240]), tone: 0x24407a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'tiles', cell: 0.012 }, cast: 'none' });
 S({ id: 'dishStrut', plane: 'truss', outline: truss.o([590, 120], [600, 120], [640, 170], [630, 172]), tone: 0x6c7a92, form: { kind: 'round', of: 'cylinder' }, cast: 'none' });
-S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x9aa8bf, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
+S({ id: 'dish', plane: 'truss', box: truss.b(540, 52, 130, 70), kind: 'ellipse', tone: 0x6c7a92, form: { kind: 'round', of: 'dome' }, pattern: { kind: 'panels', cell: 0.03 }, reflect: 0.3, gloss: 0.5, cast: 'none' });
 S({ id: 'beacon', plane: 'truss', box: truss.b(504, 164, 6, 6), tone: 0xff4040, form: 'flat', role: 'light', emis: 120 });
 // ---- rear plane: hydroponic bay (left) and corridor (right) ----
 S({ id: 'bayWall', plane: 'rear', box: rear.b(70, 52, 396, 200), tone: 0x1f3a3a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
@@ -49,7 +49,7 @@ for (let i = 0; i < 3; i++) {
   S({ id: 'glow' + i, plane: 'rear', box: rear.b(76, y - 6, 384, 4), tone: 0xff5ab8, form: 'flat', role: 'light', emis: 100 });
   for (let j = 0; j < 10; j++) S({ id: `plant${i}_${j}`, plane: 'rear', box: rear.b(82 + j * 38 + (i * 7) % 12, y - 4 + (j % 2) * 3, 30, 20), kind: 'ellipse', tone: [0x3f9a58, 0x58b04a, 0x2e8a5a][(i + j) % 3], form: 'relief', pattern: { kind: 'clumps', cell: 0.03 }, cast: 'none', group: 'plants' });
 }
-S({ id: 'bayPipe', plane: 'rear', box: rear.b(70, 52, 396, 8), tone: 0x7d8ca3, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
+S({ id: 'bayPipe', plane: 'rear', box: rear.b(70, 52, 396, 8), tone: 0x66748c, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
 const cor = mk('rear', 640);
 S({ id: 'corWall', plane: 'rear', box: cor.b(990, 60, 200, 210), tone: 0x26324a, form: { kind: 'round', of: 'cylinder' }, pattern: { kind: 'panels', cell: 0.04 }, cast: 'none' });
 S({ id: 'corFloor', plane: 'rear', box: cor.b(990, 232, 200, 40), tone: 0x1e2638, form: { kind: 'plane', pitch: 65, horizon: 0.3 }, pattern: 'tiles', reflect: 0.3, gloss: 0.5, cast: 'none' });
@@ -68,14 +68,14 @@ wall('wallR1', [860, 24, 90, 238]); wall('wallR2', [950, 24, 60, 238]); wall('co
 for (const [i, x] of [20, 462, 858, 948, 1176].entries()) S({ id: 'rib' + i, plane: 'play', box: Pl.b(x, 28, 10, 230), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'ribs' });
 for (const [i, x] of [575, 670, 765].entries()) S({ id: 'mull' + i, plane: 'play', box: Pl.b(x, 40, 12, 192), tone: trim, form: { kind: 'round', of: 'cylinder' }, group: 'mullions', cast: 'none' });
 S({ id: 'transom', plane: 'play', box: Pl.b(480, 120, 380, 8), tone: trim, form: { kind: 'round', of: 'cylinderX' }, cast: 'none' });
-S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x7d8ca3, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
+S({ id: 'desk', plane: 'play', box: Pl.b(480, 232, 380, 30), tone: 0x66748c, form: { kind: 'plane', pitch: 80 }, pattern: 'panels' });
 S({ id: 'deskTop', plane: 'play', box: Pl.b(476, 228, 388, 6), tone: 0x8a99b0, form: { kind: 'plane', pitch: 20 }, reflect: 0.3, gloss: 0.6 });
 for (const [x, col, id] of [[492, 0x44e8ff, 'c1'], [600, 0xffb040, 'c2'], [762, 0x6dff9a, 'c3']]) {
   S({ id: id + 'body', plane: 'play', box: Pl.b(x, 204, 84, 26), tone: 0x3b475c, form: 'relief', pattern: 'panels', group: 'consoles' });
   S({ id: id + 'scr', plane: 'play', box: Pl.b(x + 8, 208, 68, 14), tone: col, form: 'flat', role: 'light', emis: 105, group: 'screens' });
 }
 S({ id: 'holoBase', plane: 'play', box: Pl.b(630, 196, 24, 6), tone: 0x44e8ff, form: 'flat', role: 'light', emis: 120 });
-S({ id: 'tankFrame', plane: 'play', box: Pl.b(872, 84, 76, 128), tone: 0x7d8ca3, form: 'relief' });
+S({ id: 'tankFrame', plane: 'play', box: Pl.b(872, 84, 76, 128), tone: 0x66748c, form: 'relief' });
 S({ id: 'tankWater', plane: 'play', box: Pl.b(878, 90, 64, 116), tone: 0x145a78, form: 'flat', emis: 92, transl: 0.6, role: 'opening' });
 S({ id: 'tankGravel', plane: 'play', box: Pl.b(878, 196, 64, 10), tone: 0x7a6a50, form: 'relief', pattern: 'clumps' });
 S({ id: 'tankLight', plane: 'play', box: Pl.b(878, 86, 64, 4), tone: 0xbff4ff, form: 'flat', role: 'light', emis: 110 });
@@ -99,7 +99,7 @@ S({ id: 'foreTop', plane: 'fore', box: F.b(0, 0, 1408, 16), tone: 0x232c40, form
 S({ id: 'foreTop2', plane: 'fore', box: F.b(0, 16, 1408, 6), tone: 0x4a5878, form: { kind: 'round', of: 'cylinderX' }, cast: 'none', edge: { kind: 'chip', amp: 0.004, cell: 0.06 } });
 const lamp = (x, y, plane, color, radius) => ({ x, y, plane, color, radius });
 const lamps = [
-  ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffc070, 0.3], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
+  ...[[538, 214, 0x44e8ff, 0.4], [642, 214, 0xffc070, 0.18], [804, 214, 0x6dff9a, 0.35], [910, 59, 0xff3fa8, 0.4], [910, 140, 0x58d8ff, 0.35]].map(([x, y, c, r]) => lamp(x / W, y / H, 'play', c, r)),
   lamp(rear.b(270, 100, 0, 0)[0], 100 / H, 'rear', 0xff5ab8, 0.5),
   lamp(1090 / W, 104 / H, 'play', 0xffc070, 0.5),
   lamp(planet.b(838, 126, 0, 0)[0], 126 / H, 'planet', 0xfff0d0, 0.6),

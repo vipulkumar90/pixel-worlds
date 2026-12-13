@@ -11,7 +11,8 @@ const load = (): Saved => {
 
 export default function App() {
   const [saved] = useState(load)
-  const [id, setId] = useState(worlds.find((w) => w.id === saved.world)?.id ?? worlds[0]?.id)
+  const urlWorld = new URLSearchParams(location.search).get('world')
+  const [id, setId] = useState(worlds.find((w) => w.id === (urlWorld ?? saved.world))?.id ?? worlds[0]?.id)
   const world = worlds.find((w) => w.id === id)
   const urlHour = new URLSearchParams(location.search).get('hour')
   const [hour, setHour] = useState(urlHour !== null ? +urlHour : (saved.hour ?? world?.defaultHour ?? 12))

@@ -36,9 +36,9 @@ const HAIR = rampFrom([0x6a4a20, 0xb08840, 0xe8c870], 4);
 const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8], PIGN = 0x6a8a84, BEAK = 0xd8a070, EYE = 0x101018;
 const BAT = [0x1a1620, 0x2c2638, 0x5a4a60];
 // sky ramps: 1-7 the gradient, 8 far roofs, 9 near roofs and tower, 10 lit town windows
-const DAYC = [...rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), 0x7a8ca8, 0x4e5c78, 0x8a98ac];
-const DUSKC = [...rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), 0x5a3a68, 0x2a1c3c, 0xffc470];
-const NIGHTC = [...rampFrom([0x080a18, 0x141a38, 0x2c3458], 7), 0x141a38, 0x080a18, 0xffd890];
+const DAYC = [...rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), 0x6a7c98, 0x3e4a64, 0x8a98ac];
+const DUSKC = [...rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), 0x4a2c5a, 0x1c1030, 0xffc470];
+const NIGHTC = [...rampFrom([0x080a18, 0x141a38, 0x2c3458], 7), 0x0e1428, 0x04060e, 0xffd890];
 const MIST = rampFrom([0x3a2c44, 0x5e4a60, 0x8a7078], 4);
 const MOTE = [0xd8a860, 0xf4d090, 0xfff0c8];
 const RAINC = [0x9aa8c8, 0xd0d8ee];
@@ -51,14 +51,14 @@ const moonLit = mixRamps([RAMP.glow, RAMP.brick, RAMP.timber, RAMP.iron, RAMP.st
 registerPalette('plan', buildPalette({ colors: [...B.colors, ...veilTones([RAMP.brick[1], RAMP.brick[2], RAMP.timber[1], RAMP.timber[2], RAMP.iron[2], RAMP.stone[2], RAMP.stone[3]], MISTC, [0.16, 0.32, 0.5])], ramps: [SKIN, COAT, TROU, HAIR, DAYC, DUSKC, NIGHTC, MIST, MOTE, RAINC, PIG, BAT, [PIGN, BEAK, EYE], STEAM, CAT, ...moonLit] }));
 
 // ---- light: three envs (noon, dusk = the plan's, night); blended by the hour -------------------------------------
-const base = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.02 } }));
+const base = withUrlEnv(B.stack.apply({ ...B.env, palette: 'plan', bloom: { halo: 0 }, lights: { dither: 0.005, wobble: 0.04 }, grade: { dither: 0.005 } }));
 const dusk = base;
 const noon = structuredClone(dusk);
 const night = /** @type {any} */ (nightEnv(dusk));
 const sunOf = (/** @type {any} */ e) => e.sun || (e.sun = { color: [1, 0.7, 0.5], intensity: 1.4 });
 if (dusk.sun) {
   sunOf(noon).color = [1, 0.86, 0.66]; sunOf(noon).intensity = dusk.sun.intensity * 1.2;
-  sunOf(night).color = MOON; sunOf(night).intensity = dusk.sun.intensity * 0.7;
+  sunOf(night).color = [0.66, 0.74, 1.0];   // silvery moon: the whole glass dial reads one cool value sunOf(night).intensity = dusk.sun.intensity * 0.7;
 }
 // dust shafts from the open arch window, frozen in the far layers (same shape in every env)
 for (const e of [dusk, noon, night]) delete e.shafts;
@@ -99,9 +99,9 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
   /** rooftops, a bell tower and lit windows of the town behind the second window (sky px) @param {any} P */
   const town = (P) => {
     const h1 = (/** @type {number} */ n) => ((Math.imul(n + 1, 2654435761) >>> 0) % 997) / 997;
-    for (let i = 0, x = 430; x < sw; i++) { const wd = 16 + Math.round(h1(i) * 14), yb = 156 + Math.round(h1(i + 40) * 10), pk = 7 + Math.round(h1(i + 80) * 9); P.poly([x, yb, x + wd / 2, yb - pk, x + wd, yb, x + wd, 270, x, 270], 8); x += wd - 2; }
-    P.poly([598, 270, 598, 96, 603, 80, 608, 96, 608, 270], 9); P.poly([596, 96, 603, 62, 610, 96], 9); P.ellipse(603, 110, 3, 3, 10);
-    for (let i = 0, x = 440; x < sw; i++) { const wd = 22 + Math.round(h1(i + 7) * 18), yb = 182 + Math.round(h1(i + 60) * 8), pk = 10 + Math.round(h1(i + 20) * 12); P.poly([x, yb, x + wd * 0.5, yb - pk, x + wd, yb, x + wd, 280, x, 280], 9); P.rect?.(x + 3, yb + 4, 2, 2, 10); for (let k = 0; k < 3; k++) if (h1(i * 3 + k + 5) > 0.35) { const wx = x + 3 + k * 6, wy = yb + 3 + Math.round(h1(i + k) * 6); P.hspan(wx, wx + 1, wy, 10); P.hspan(wx, wx + 1, wy + 1, 10); } x += wd + 3; }
+    for (let i = 0, x = 430; x < sw; i++) { const wd = 16 + Math.round(h1(i) * 14), yb = 100 + Math.round(h1(i + 40) * 10), pk = 7 + Math.round(h1(i + 80) * 9); P.poly([x, yb, x + wd / 2, yb - pk, x + wd, yb, x + wd, 270, x, 270], 8); x += wd - 2; }
+    P.poly([597, 270, 597, 84, 609, 84, 609, 270], 9); P.poly([595, 84, 603, 58, 611, 84], 9); P.ellipse(603, 98, 3, 3, 10);
+    for (let i = 0, x = 440; x < sw; i++) { const wd = 22 + Math.round(h1(i + 7) * 18), yb = 126 + Math.round(h1(i + 60) * 8), pk = 10 + Math.round(h1(i + 20) * 12); P.poly([x, yb, x + wd * 0.5, yb - pk, x + wd, yb, x + wd, 280, x, 280], 9); P.rect?.(x + 3, yb + 4, 2, 2, 10); for (let k = 0; k < 3; k++) if (h1(i * 3 + k + 5) > 0.35) { const wx = x + 3 + k * 6, wy = yb + 3 + Math.round(h1(i + k) * 6); P.hspan(wx, wx + 1, wy, 10); P.hspan(wx, wx + 1, wy + 1, 10); } x += wd + 3; }
   };
   const A = plate(60), Bp = plate(170);
   A.flush(ctx.layers.sky, DAYC, { despeckle: false });
@@ -136,7 +136,7 @@ function birdFlight(b, t) {
   return null;
 }
 /** gear speeds, deg/s (meshing neighbours turn opposite ways, speed by 1/teeth) @type {Record<string, number>} */
-const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14, g9: 7, g10: -10.7, g11: 16, g12: 12, g13: -14 };
+const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14, g9: 7, g10: -10.7, g12: 12, g13: -14 };
 /** teeth and spokes: the art repeats every 360 / gcd degrees */
 const SYM = { g1: 6, g7: 1, g3: 2, g4: 2, g5: 1, g8: 2, g9: 1, g10: 1, g11: 1, g12: 1, g13: 1 };
 
@@ -197,7 +197,7 @@ function createMovers(baked, events) {
   }
   // dust motes in the window beam and round the lamps
   const amb = life.add(createAmbience(ps, [
-    { source: 'view', emit: 'dust', colors: MOTE, rate: 4 },
+    { source: 'view', emit: 'dust', colors: MOTE, rate: 2 },
     { source: 'light', x: 130, y: 150, emit: 'dust', colors: MOTE, rate: 2 },
     { source: 'light', x: 268, y: 281, emit: 'dust', colors: MOTE, rate: 1 }]));
   return { wind, ps, col, life, air, turns, parts, amb, EM, weather: /** @type {any} */ (null) };
@@ -253,7 +253,7 @@ const scene = (app) => {
     LAMPS.forEach((l, i) => {
       lampOn[i] += (lampSet[i] - lampOn[i]) * Math.min(1, dt * 6);
       const flick = i < SOFT_FROM ? 1 + 0.05 * Math.sin(Math.floor(t * 9 + i * 3) * 2.1 + i) : 1;
-      let lv = i < SOFT_FROM ? lampLevel(state.night) : i === SOFT_FROM ? 0.5 + 0.5 * (1 - state.night * 0.5) : 1 - 0.65 * state.night;
+      let lv = i < SOFT_FROM ? lampLevel(state.night) : i === SOFT_FROM ? 0.5 + 0.5 * (1 - state.night * 0.5) + state.night * 0.5 : 1 - 0.65 * state.night;
       l.intensity = baseI[i] * lv * lampOn[i] * flick;
       l.x = wl(LAMP0X[i], LAMPPAR[i]);
       if (i === SOFT_FROM) l.color = FACE_WARM.map((c, k) => c + (FACE_COOL[k] - c) * state.night);   // the dial: warm lamp-lit, cool moon-lit at night   // a lamp on a far layer scrolls with it

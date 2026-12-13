@@ -76,7 +76,7 @@ function wallOutline() {
   out.push([FULL, 0], [FULL, H], [0, H]);
   return out;
 }
-add('wall', 'back', poly(wallOutline()), { kind: 'relief', ridged: { along: 'v', period: 0.025, profile: 'step' }, facet: { cell: 0.06 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0.12, cast: 'none' }), { role: 'mass' });
+add('wall', 'back', poly(wallOutline()), { kind: 'relief', facet: { cell: 0.06 } }, mat('brick', 2, { pattern: pat('courses', 9), wear: 0, cast: 'none' }), { role: 'mass' });
 // brick arch and a lighter stone lintel round the open window
 add('wallArch', 'back', poly((() => { const a = []; for (let i = 0; i <= 14; i++) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 30, 52 + Math.sin(t) * 30]); } for (let i = 14; i >= 0; i--) { const t = Math.PI + (i / 14) * Math.PI; a.push([60 + Math.cos(t) * 24, 52 + Math.sin(t) * 24]); } return a; })()), { kind: 'relief' }, mat('stone', 3, { pattern: pat('courses', 6), cast: 'none' }));
 
@@ -186,7 +186,7 @@ motion.push({ shape: 'bell', op: 'cycle' }, { shape: 'pendBob', op: 'cycle' }, {
 
 // ---------------------------------------------------------------- the play plane: floor, ladder, gallery, props
 add('floor', 'play', box(0, 304, FULL, 22), { kind: 'plane', pitch: 65, horizon: 0.0 }, mat('timber', 2, { pattern: pat('boards', 7), wear: 0.45, cast: 'slab' }), { role: 'mass' });
-add('floorEdge', 'play', box(0, 326, FULL, 8), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 8), cast: 'form' }));
+add('floorEdge', 'play', box(0, 326, FULL, 20), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 8), cast: 'form' }));
 // ladder
 add('ladderRailL', 'play', box(146, 126, 3, 178), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
 add('ladderRailR', 'play', box(166, 126, 3, 178), { kind: 'relief' }, mat('timber', 3, { cast: 'form' }));
@@ -294,16 +294,15 @@ add('lanternDim', 'play', ell(1018, 150, 5, 5), { kind: 'round', of: 'sphere' },
 add('lanternDimChain', 'play', box(1017, 28, 2, 118), { kind: 'flat' }, mat('iron', 3, { cast: 'none' }));
 motion.push({ shape: 'lanternDimChain', op: 'warp', field: 'wind', amp: 0.012 });
 // frame plane: post, brace and a second banner
-beam('postR2', 790, 30, 16, 236);
-add('braceR2', 'frame', poly([[790, 118], [790, 142], [726, 30], [752, 30]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
+beam('postR2', 744, 30, 16, 236);
+add('braceR2', 'frame', poly([[744, 118], [744, 142], [690, 30], [716, 30]]), { kind: 'relief' }, mat('timber', 2, { pattern: pat('boards', 6), cast: 'form' }));
 add('banner2', 'frame', poly([[600, 30], [626, 30], [626, 96], [613, 84], [600, 98]]), { kind: 'relief' }, mat('brick', 3, { pattern: pat('weave', 4), cast: 'form' }));
 add('banner2Bar', 'frame', box(596, 28, 34, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
 motion.push({ shape: 'banner2', op: 'warp', field: 'wind', amp: 0.014 });
-for (const [i, y] of [[0, 80], [1, 150], [2, 220]]) add('strapR2' + i, 'frame', box(788, y, 20, 5), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
+for (const [i, y] of [[0, 80], [1, 150], [2, 220]]) add('strapR2' + i, 'frame', box(742, y, 20, 5), { kind: 'flat' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' }));
 // the second gear train
 gear('g9', 'gearsM', 700, 150, 76, 26, 8, 6, 11, 14, 'brass', 2);
 gear('g10', 'gearsM', 822, 176, 50, 17, 6, 6, 8, 9, 'iron', 3);
-gear('g11', 'gearsM', 912, 118, 30, 11, 5, 4, 5, 6, 'brass', 2);
 gear('g12', 'gearsF', 770, 250, 40, 15, 6, 5, 6, 7, 'brass', 2);
 gear('g13', 'gearsF', 846, 236, 34, 13, 5, 4, 5, 6, 'iron', 3);
 add('driveShaft', 'gearsF', box(600, 232, 420, 6), { kind: 'round', of: 'cylinderX' }, mat('iron', 3, { cast: 'form' }));
@@ -311,9 +310,12 @@ add('lampChain', 'play', box(329, 30, 2, 22), { kind: 'flat' }, mat('iron', 3, {
 lamps.push({ x: +cvx(CX, 'face').toFixed(5), y: FY(CY), plane: 'face', color: 0xff9a48, radius: f(210, 360) });
 for (const x of [573, 599]) lamps.push({ x: +cvx(x, 'back').toFixed(5), y: FY(90), plane: 'back', color: 0xffa070, radius: f(60, 360) });
 
-add('banner', 'frame', poly([[150, 30], [178, 30], [178, 84], [164, 74], [150, 86]]), { kind: 'relief' }, mat('brick', 4, { pattern: pat('weave', 4), cast: 'form' }));
-add('bannerBar', 'frame', box(146, 28, 36, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
-motion.push({ shape: 'banner', op: 'warp', field: 'wind', amp: 0.014 });
+add('banner', 'frame', poly([[146, 30], [182, 30], [182, 112], [172, 100], [164, 116], [154, 98], [146, 114]]), { kind: 'relief' }, mat('brick', 4, { pattern: pat('weave', 4), cast: 'form' }));
+add('bannerBar', 'frame', box(142, 28, 44, 4), { kind: 'round', of: 'cylinderX' }, mat('brass', 2, { cast: 'form' }));
+motion.push({ shape: 'banner', op: 'warp', field: 'wind', amp: 0.02 });
+add('drape', 'frame', poly([[528, 30], [560, 30], [562, 96], [556, 128], [548, 104], [540, 134], [532, 100], [526, 118]]), { kind: 'relief' }, mat('cloth', 2, { pattern: pat('weave', 4), cast: 'form' }));
+add('drapeBar', 'frame', box(524, 28, 42, 4), { kind: 'round', of: 'cylinderX' }, mat('iron', 3, { cast: 'form' }));
+motion.push({ shape: 'drape', op: 'warp', field: 'wind', amp: 0.022 });
 
 for (const [i, x, y, n] of [[0, 420, 31, 40], [1, 520, 31, 56], [2, 250, 31, 20]]) { add(`chain${i}`, 'frame', box(x, y, 3, n), { kind: 'round', of: 'cylinder' }, mat('iron', 3, { pattern: pat('marks', 3), cast: 'form' })); motion.push({ shape: `chain${i}`, op: 'warp', field: 'wind', amp: 0.012 }); }
 motion.push({ shape: 'lampChain', op: 'warp', field: 'wind', amp: 0.01 });
@@ -322,16 +324,16 @@ motion.push({ shape: 'lampChain', op: 'warp', field: 'wind', amp: 0.01 });
 add('foreTop', 'fore', box(0, 0, FULL, 16), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));
 add('foreL', 'fore', box(0, 0, 18, H), { kind: 'relief' }, mat('timber', 0, { pattern: pat('boards', 7), cast: 'none' }));
 add('foreR', 'fore', box(626, 0, 10, H), { kind: 'relief' }, mat('timber', 1, { pattern: pat('boards', 7), cast: 'none' }));
-add('foreBase', 'fore', poly([[0, 338], [90, 336], [150, 342], [260, 338], [360, 344], [470, 338], [560, 342], [FULL, 336], [FULL, 360], [0, 360]]), { kind: 'relief' }, mat('stone', 0, { pattern: pat('courses', 10), cast: 'none' }));
+add('foreBase', 'fore', poly([[0, 338], [90, 336], [150, 342], [260, 338], [360, 344], [470, 338], [560, 342], [FULL, 336], [FULL, 360], [0, 360]]), { kind: 'relief' }, mat('stone', 0, { cast: 'none' }));
 // cobwebs: radial strokes and drooping arcs in the two top corners
 function web(id, ox, oy, dir) {
   const R = 54, n = 5;
-  for (let k = 0; k <= n; k++) { const a = (k / n) * (Math.PI / 2), x = ox + dir * Math.cos(a) * R, y = oy + Math.sin(a) * R; add(`${id}r${k}`, 'fore', poly(stroke(ox, oy, x, y, 1)), { kind: 'flat' }, mat('cloth', 3, { cast: 'none' }), { group: id }); }
-  for (const rr of [16, 30, 44]) for (let k = 0; k < n; k++) {
+  for (let k = 0; k <= n; k++) { const a = (k / n) * (Math.PI / 2), x = ox + dir * Math.cos(a) * R, y = oy + Math.sin(a) * R; add(`${id}r${k}`, 'fore', poly(stroke(ox, oy, x, y, 1.6)), { kind: 'flat' }, mat('cloth', 3, { cast: 'none' }), { group: id }); }
+  for (const rr of [18, 36]) for (let k = 0; k < n; k++) {
     const a0 = (k / n) * (Math.PI / 2), a1 = ((k + 1) / n) * (Math.PI / 2), sag = 2.5;
     const am = (a0 + a1) / 2, m = [ox + dir * Math.cos(am) * (rr - sag), oy + Math.sin(am) * (rr - sag)];
     const p0 = [ox + dir * Math.cos(a0) * rr, oy + Math.sin(a0) * rr], p1 = [ox + dir * Math.cos(a1) * rr, oy + Math.sin(a1) * rr];
-    add(`${id}a${rr}_${k}`, 'fore', poly([...stroke(p0[0], p0[1], m[0], m[1], 1), ...stroke(m[0], m[1], p1[0], p1[1], 1)].slice(0, 4)), { kind: 'flat' }, mat('cloth', 3, { cast: 'none' }), { group: id });
+    add(`${id}a${rr}_${k}`, 'fore', poly([...stroke(p0[0], p0[1], m[0], m[1], 1.6), ...stroke(m[0], m[1], p1[0], p1[1], 1.6)].slice(0, 4)), { kind: 'flat' }, mat('cloth', 3, { cast: 'none' }), { group: id });
   }
 }
 web('webL', 18, 16, 1);

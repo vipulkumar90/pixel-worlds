@@ -6,7 +6,7 @@ const fx = (x) => +((.36 + GD + (x - .36) * GK) / SW).toFixed(4), fy = (y) => +y
 const box = (x, y, w, h) => [fx(x), fy(y), +(w * GK / SW).toFixed(4), +h.toFixed(4)];
 const out = (pts) => pts.map(([x, y]) => [fx(x), fy(y)]);
 const shapes = [], lamps = [], motion = [], regions = [];
-const T = { IRON: '#2a2e34', INT: '#2c5650', LEAF: '#3f8a46', LEAF2: '#68b060', STONE: '#a8aab0', BRICK: '#8f5d4a', PLASTER: '#c9ad80',
+const T = { IRON: '#2a2e34', INT: '#3a7066', LEAF: '#3f8a46', LEAF2: '#68b060', STONE: '#a8aab0', BRICK: '#8f5d4a', PLASTER: '#c9ad80',
   RED: '#a14b36', PURP: '#6a5a8a', WOOD: '#5a3d28', GRASS: '#7d9a4a', PATH: '#d2b27c', WARM: '#ffb85a', SOIL: '#4a3022', GLASS: '#a2ccc8',
   WATER: '#6aa8c8', HILL: '#8a78c0', FAR: '#5c7c72', MID: '#3a6a40', FORE: '#1c3524', PINK: '#e0607a', YEL: '#f0c050', VIO: '#9a70d8', BEAM: '#fff0b8', BARK: '#6a4a30', TERRA: '#9a5a3c' };
 const SHIFTED = /^(gh-|leaf-|palm|pot-|bench|fountain|puddle-|post-[23]|lantern-[23])/;
@@ -20,11 +20,16 @@ const mv = (shape, op, amp, period) => motion.push({ shape, op, field: 'wind', a
 const _plane = { kind: 'plane', pitch: 62, horizon: .6 };
 
 // ---- far planes
-O('hills', 'hill', [[0, .15], [.2, .02], [.45, .09], [.75, .0], [1.05, .08], [1.35, .0], [1.6, .08], [1.8, .03], [1.8, .70], [0, .70]], T.HILL, { kind: 'relief', ridged: { along: 'u', period: .07, profile: 'round' } }, { pattern: { kind: 'streaks', cell: .05 }, edge: { kind: 'wobble', amp: .012, cell: .08 } });
-O('forest-far', 'far', [[0, .28], [.2, .13], [.45, .23], [.7, .14], [.95, .24], [1.25, .13], [1.55, .23], [1.8, .17], [1.8, .72], [0, .72]], T.FAR, 'relief', { pattern: { kind: 'scales', cell: .02 }, edge: { kind: 'scallop', amp: .02, cell: .04 } });
+O('hills', 'hill', [[0, .17], [.2, .06], [.45, .12], [.75, .04], [1.05, .1], [1.35, .03], [1.6, .1], [1.8, .06], [1.8, .70], [0, .70]], T.HILL, 'relief', { edge: { kind: 'wobble', amp: .012, cell: .08 } });
+O('forest-far', 'far', [[0, .28], [.2, .13], [.45, .23], [.7, .14], [.95, .24], [1.25, .13], [1.55, .23], [1.8, .17], [1.8, .72], [0, .72]], T.FAR, 'relief', { edge: { kind: 'scallop', amp: .02, cell: .04 } });
 mv('forest-far', 'warp', .004, 6);
 mv('hills', 'warp', .003, 8);
-for (let i = 0; i < 7; i++) E(`hill-lump-${i}`, 'hill', .05 + i * .27, .20 + (i % 3) * .05, .30, .14, T.HILL, 'relief', { cast: 'none' });
+O('hills-b', 'hill', [[0, .30], [.3, .20], [.62, .27], [.95, .16], [1.3, .26], [1.55, .17], [1.8, .24], [1.8, .70], [0, .70]], '#6a62a2', 'relief', { edge: { kind: 'scallop', amp: .012, cell: .05 } });
+mv('hills-b', 'warp', .004, 7);
+// irregular tree crowns: sizes, positions and tones all vary, so no rank repeats
+for (let i = 0; i < 70; i++) { const h = (i * 37 % 11) / 11, w = .028 + h * .04; E(`fcrown-${i}`, 'far', .01 + i * .026 + ((i * 5) % 3) * .01, .245 + ((i * 7) % 6) * .02 + h * .03, w * 1.4, w, i % 3 ? T.FAR : '#6f9086', 'relief', { pattern: { kind: 'clumps', cell: .012 }, cast: 'none' }); }
+for (let i = 0; i < 34; i++) { const h = (i * 29 % 13) / 13, w = .04 + h * .05; E(`mcrown-${i}`, 'mid', .78 + i * .031 + ((i * 3) % 4) * .01, .5 + ((i * 5) % 5) * .028, w * 1.4, w, i % 2 ? '#2f5a38' : '#3f7a48', 'relief', { pattern: { kind: 'clumps', cell: .012 }, cast: 'none', moves: 'warp' }); }
+for (let i = 0; i < 16; i++) { const h = (i * 41 % 7) / 7; E(`hill-lump-${i}`, 'hill', .02 + i * .115 + h * .05, .13 + (i % 4) * .045, .16 + h * .3, .05 + h * .06, i % 2 ? T.HILL : '#9a8ac8', 'relief', { cast: 'none', moves: 'warp' }); }
 // a far hamlet on the far plane: lit windows
 for (const [i, x, w, h] of [[1, .12, .10, .07], [2, .30, .08, .06], [3, 1.25, .11, .08], [4, 1.42, .08, .06], [5, 1.62, .10, .07]]) {
   B(`hamlet-${i}`, 'far', x, .60 - h, w, h, T.PLASTER, 'flat', { pattern: { kind: 'grain', cell: .02 } });
@@ -33,7 +38,7 @@ for (const [i, x, w, h] of [[1, .12, .10, .07], [2, .30, .08, .06], [3, 1.25, .1
 }
 B('spire', 'far', .86, .26, .03, .36, T.STONE, 'flat', { pattern: { kind: 'courses', cell: .02 } });
 O('spire-top', 'far', [[.85, .26], [.875, .16], [.9, .26]], T.RED, 'flat');
-O('forest-mid', 'mid', [[0, .46], [.15, .38], [.35, .44], [.6, .36], [.9, .43], [1.2, .35], [1.5, .42], [1.8, .38], [1.8, .74], [0, .74]], T.MID, 'relief', { pattern: { kind: 'scales', cell: .024 }, edge: { kind: 'scallop', amp: .025, cell: .05 } });
+O('forest-mid', 'mid', [[0, .46], [.15, .38], [.35, .44], [.6, .36], [.9, .43], [1.2, .35], [1.5, .42], [1.8, .38], [1.8, .74], [0, .74]], T.MID, 'relief', { edge: { kind: 'scallop', amp: .025, cell: .05 } });
 mv('forest-mid', 'warp', .006, 5);
 // individual tree crowns on the near forest: varied sizes, lighter foliage tone, each modelled
 for (let i = 0; i < 34; i++) { const sz = .05 + ((i * 7) % 5) * .022, x = .8 + i * .03 + ((i * 3) % 4) * .02; E(`crown-${i}`, 'mid', x, .38 + ((i * 5) % 4) * .012, sz * 1.3, sz, T.LEAF, { kind: 'round' }, { pattern: { kind: 'clumps', cell: .012 }, moves: 'warp' }); }
@@ -54,6 +59,7 @@ for (const x of [.615, .815]) B(`gh-pier-${x}`, 'play', x, .17, .012, .40, T.IRO
 for (let i = 0; i < 4; i++) B(`gh-pmull-${i}`, 'play', .63 + i * .045, .17, .006, .39, T.IRON, 'flat', { cast: 'none' });
 B('gh-finial', 'play', .715, .0, .012, .06, T.IRON, 'flat', { cast: 'none' });
 for (let k = 0; k < 5; k++) B(`gh-pier-b${k}`, 'play', .37 + k * .165, .555, .03, .14, T.BRICK, 'relief', { pattern: { kind: 'courses', cell: .028 } });
+for (const [i, x, y] of [[0, .47, .34], [1, .6, .35], [2, .73, .34]]) { B(`gh-globe-${i}`, 'play', x, y, .018, .028, T.BEAM, 'flat', { role: 'light', emis: 140, cast: 'none' }); lamp(x + .009, y + .014, .26, '#ffd890'); }
 B('gh-ledge', 'play', .35, .575, .74, .02, T.STONE, 'relief');
 B('gh-plinth', 'play', .35, .655, .74, .035, T.STONE, 'relief', { pattern: { kind: 'courses', cell: .035 } });
 B('gh-door', 'play', .69, .42, .06, .15, T.WOOD, 'flat', { pattern: { kind: 'boards', cell: .012 } });
@@ -73,7 +79,7 @@ B('gh-shelf-3', 'play', .38, .50, .20, .012, T.WOOD, 'flat'); B('gh-shelf-4', 'p
 for (let i = 0; i < 6; i++) { const x = .395 + i * .03, y = (i % 2 ? .50 : .43); E(`gh-spot-${i}`, 'play', x, y - .032, .022, .03, T.TERRA, { kind: 'round', of: 'sphere' }); E(`gh-sfern-${i}`, 'play', x - .004, y - .06, .03, .034, T.LEAF2, 'relief', { moves: 'warp' }); }
 for (let i = 0; i < 6; i++) { const x = .875 + i * .03, y = (i % 2 ? .43 : .50); E(`gh-spot-r${i}`, 'play', x, y - .032, .022, .03, T.TERRA, { kind: 'round', of: 'sphere' }); E(`gh-sfern-r${i}`, 'play', x - .004, y - .06, .03, .034, T.LEAF, 'relief', { moves: 'warp' }); }
 B('gh-bed-in', 'play', .40, .565, .66, .02, T.SOIL, 'flat');
-for (let i = 0; i < 5; i++) O(`gh-sheen-${i}`, 'play', [[.40 + i * .14, .32], [.43 + i * .14, .32], [.37 + i * .14, .55], [.34 + i * .14, .55]], T.GLASS, 'flat', { transl: .6, reflect: .5, gloss: .6, cast: 'none' });
+for (let i = 0; i < 5; i++) O(`gh-sheen-${i}`, 'play', [[.40 + i * .14, .32], [.43 + i * .14, .32], [.37 + i * .14, .55], [.34 + i * .14, .55]], T.GLASS, 'flat', { transl: .7, reflect: .85, gloss: .8, cast: 'none' });
 // lawn mounds (same grass ramp, modelled) and path edge stones
 for (let i = 0; i < 16; i++) E(`mound-${i}`, 'play', .06 + i * .115 + (i % 3) * .03, .74 + (i % 4) * .05, .18, .035, T.GRASS, 'relief', { pattern: { kind: 'clumps', cell: .02 }, cast: 'none', moves: 'warp' });
 for (let i = 0; i < 14; i++) E(`stone-${i}`, 'play', .7 + i * .045 + (i % 2) * .03, .70 + i * .021, .03, .018, T.STONE, 'relief', { cast: 'none' });

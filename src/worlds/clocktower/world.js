@@ -7,7 +7,7 @@ import plan from './plan.json' with { type: 'json' };
 import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear,
   createWind, createLife, createField, createPart, createWarp, liftArt, blendEnv, rampFrom, mixRamps, Z,
-  createBiped, stridePhase, createCritters, createParticles, defineEmitters, createAmbience, createWeather,
+  createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createCritters, createParticles, defineEmitters, createAmbience, createWeather,
   createCollider, createCloudDrift, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
@@ -15,17 +15,17 @@ import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 const [W, H] = plan.size, S = setFrame(W, H);
 const RAMP = /** @type {Record<string, number[]>} */ (plan.palette.ramps);
 const SOFT_FROM = 6;   // lamps from this index on are wall glows (face, panes): soft lights
-const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 84 });
+const B = blockoutScene(plan, { view: [W, H], figures: false, spare: 84, paint: { shapeOf, formOf, materialOf, paintSurface } });
 
 // ---- palette: the plan's colours + moonlit versions of the big materials + the figures' ramps --------------------
 const SKIN = rampFrom([0x2c1810, 0x6e4030, 0xb07858, 0xdcaa84, 0xf6dcc0], 5);
-const COAT = rampFrom([0x14202a, 0x28404a, 0x3e5e66, 0x6a8a88], 5);
+const COAT = rampFrom([0x1c3448, 0x3e6a88, 0x78a8b8, 0xc4e0dc], 5);
 const TROU = rampFrom([0x1a1410, 0x3a2c24, 0x5a483a], 4);
 const HAIR = rampFrom([0x1a1414, 0x4a4040, 0x7a706a], 4);
 const PIG = [0x4a4a5c, 0x8a8aa0, 0xd8c8d8];
 const BAT = [0x1a1620, 0x2c2638, 0x5a4a60];
 const DAYC = rampFrom([0x5e7aa4, 0xa0b8cc, 0xe8eadc], 7), DUSKC = rampFrom([0x2e2552, 0x8a4a68, 0xf6b070], 7), NIGHTC = rampFrom([0x080a18, 0x141a38, 0x2c3458], 7);
-const MIST = rampFrom([0x5a4a66, 0x9a8a98, 0xd8c0b0], 4);
+const MIST = rampFrom([0x3a2c44, 0x5e4a60, 0x8a7078], 4);
 const MOTE = [0xd8a860, 0xf4d090, 0xfff0c8];
 const RAINC = [0x9aa8c8, 0xd0d8ee];
 const MOON = [0.38, 0.5, 1.0];
@@ -43,8 +43,7 @@ if (dusk.sun) {
   sunOf(night).color = MOON; sunOf(night).intensity = dusk.sun.intensity * 0.7;
 }
 // dust shafts from the open arch window, frozen in the far layers (same shape in every env)
-const shaftsOf = (/** @type {any} */ e, /** @type {number[]} */ c, /** @type {number} */ k) => { e.shafts = { mode: 'parallel', dir: [0.5, 0.86], color: c, intensity: k, levels: 2, streak: { contrast: 0.25 }, sky: 0, glowWeight: 0 }; };
-shaftsOf(dusk, [1, 0.62, 0.34], 0.3); shaftsOf(noon, [1, 0.8, 0.5], 0.36); shaftsOf(night, [0.3, 0.4, 0.9], 0.2);
+for (const e of [dusk, noon, night]) delete e.shafts;
 const env = blendEnv({}, dusk, night, 0);
 const tmp = blendEnv({}, noon, dusk, 0);
 
@@ -82,15 +81,13 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
 
 // ---- the scene -----------------------------------------------------------------------------------------------------
 const FACE = { x: 408, y: 134 };
-const rampTurn = /** @type {any[]} */ ([]);
 /** gear speeds, deg/s (meshing neighbours turn opposite ways, speed by 1/teeth) @type {Record<string, number>} */
 const OMEGA = { g1: 6, g7: -15, g3: 9, g4: -11.25, g5: -7, g8: 14 };
 /** teeth and spokes: the art repeats every 360 / gcd degrees */
 const SYM = { g1: 6, g7: 1, g3: 2, g4: 2, g5: 1, g8: 2 };
 
 /** @type {any} */ let M = null;
-const state = { hour: plan ? 18 : 18, night: 0, weather: 'clear', spin: 0, bell: 0, bellSwing: 0, lever: 0, t: 0, tick: 0, clockMin: -1 };
-const KEEP = { x: 110, y: 304, turn: 1, legs: 'stand', hands: [NaN, NaN, NaN, NaN], oil: 0 };
+const state = { hour: plan ? 18 : 18, night: 0, weather: 'clear', spin: 0, bell: 0, lever: 0, t: 0, tick: 0, clockMin: -1 };
 // the keeper's day: [duration s, (u, out) => void]
 const lerp = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ u) => a + (b - a) * u;
 const ROUTE = [
@@ -162,10 +159,10 @@ const scene = (app) => {
     if (M.weather) { M.life.remove(M.weather); M.weather = null; }
     for (const k of M.mist) M.life.remove(k);
     M.mist = [];
-    if (state.weather === 'rain') M.weather = M.life.add(createWeather(M.ps, { kind: 'rain', density: 0.9, colors: RAINC, collider: M.col, view: [W, H], lit: false }));
+    if (state.weather === 'rain') M.weather = M.life.add(createWeather(M.ps, { kind: 'rain', density: 1.6, colors: RAINC, collider: M.col, view: [W, H], lit: false }));
     if (state.weather === 'mist') {
-      for (const [y, h, sp, pl] of /** @type {any[]} */ ([[196, 70, 3, null], [250, 60, -4, null], [120, 80, 2, null]]))
-        M.mist.push(M.life.add(createCloudDrift({ x: 0, y, w: W, h, count: 6, speed: sp, kind: 'wisp', colors: MIST.slice(1), size: [60, 140] })));
+      for (const [y, h, sp] of /** @type {any[]} */ ([[230, 50, 3, null], [270, 44, -4, null], [170, 50, 2, null]]))
+        M.mist.push(M.life.add(createCloudDrift({ x: 0, y, w: W, h, count: 3, speed: sp, kind: 'wisp', colors: MIST.slice(0, 3), size: [140, 260] })));
     }
   };
 
@@ -182,7 +179,6 @@ const scene = (app) => {
     }
     state.spin = Math.max(0, state.spin - dt / 7);
     // bell: damped swing; lever; pendulum
-    state.bellSwing += (state.bell - state.bellSwing) * 0 ; // (the swing itself is below)
     const tb = Math.max(0, state.bell);
     if (M.parts.bell) M.parts.bell.turnTo(Math.sin(t * 5.2) * 24 * tb);
     state.bell = Math.max(0, state.bell - dt / 5);
@@ -222,7 +218,7 @@ const scene = (app) => {
   }
 
   const drawHands = (/** @type {any} */ r) => {
-    const hh = state.hour, hr = (hh % 12) + ((hh * 60) % 60) / 60 * 0, mn = (hh % 1) * 60;
+    const hh = state.hour, mn = (hh % 1) * 60;
     const aMin = (mn / 60) * Math.PI * 2, aHr = ((hh % 12) / 12) * Math.PI * 2;
     const b = r.batch;
     b.style(hs);
@@ -272,6 +268,10 @@ const scene = (app) => {
       M.life.drawFx(r.fx);
       M.life.lights(r);
       for (const l of LAMPS) r.addLight(l);
+      // evening light beams from the open arch window: three nested levels, additive
+      { const k = 1 - state.night * 0.5, c = state.night > 0.5 ? 0xa0b4ff : 0xffb070;
+        r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.2 });
+        for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(60, 64, 300, 298, w0, w1 * 0.8, c, a * k); }
       // keeper's lantern
       r.addLight({ name: 'keeper', x: Math.round(kout.x + kout.turn * 7), y: Math.round(kout.y - 16), radius: 44, color: hexToLinear(0xffb870), kind: 'point', intensity: 0.55 * lampLevel(state.night) });
       // stars and moon in the open window, at night
@@ -297,7 +297,7 @@ export async function mount(canvas, opts = {}) {
     /** @type {any} */ (state).skyU = skyKey(hour);
   };
   apply(opts.hour ?? 18);
-  state.weather = opts.weather ?? 'clear';
+  state.weather = new URLSearchParams(globalThis.location?.search ?? '').get('weather') ?? opts.weather ?? 'clear';
   const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
   app.renderer.setEnvironment(env);
   app.renderer.setAutoQuality?.(opts.quality !== 'high');

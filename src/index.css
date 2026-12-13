@@ -16,7 +16,9 @@ html, body, #root { margin: 0; height: 100%; background: #000; overflow: hidden;
   border: 1px solid #fff3; background: rgb(12 10 16 / .6); color: #eadfcb; font-size: 18px; }
 @media (prefers-reduced-motion: reduce) { .hud { backdrop-filter: none; } }
 
-.boot { position: fixed; inset: 0; display: grid; place-items: center; background: #0c0a10; color: #eadfcb; font-size: 16px; letter-spacing: .04em; z-index: 5; pointer-events: none; }
+.boot-slow { display: block; margin-top: 12px; max-width: 32ch; text-align: center; font-size: 13px; letter-spacing: 0; opacity: 0; animation: boot-in .4s 6s forwards; }
+@keyframes boot-in { to { opacity: .75; } }
+.boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; background: #0c0a10; color: #eadfcb; font-size: 16px; letter-spacing: .04em; z-index: 5; pointer-events: none; }
 .picker { position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; background: rgb(8 6 12 / .94); color: #eadfcb; }
 .pickerhead { display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto 12px; }
 .pickerhead h1 { margin: 0; font-size: 20px; font-weight: 600; }

@@ -143,6 +143,32 @@ void main() {
  * @property {(values: Record<string, any>) => void} set       set uniforms by name (numbers, arrays, textures via {tex, unit})
  */
 
+/** @type {WeakMap<object, Map<string, { program: WebGLProgram, vs: WebGLShader, fs: WebGLShader }>>} links started by warmProgram */
+const WARM = new WeakMap;
+
+/** Compile both stages and START the link (returns before it finishes: the driver links on its own threads). */
+function startLink(/** @type {WebGL2RenderingContext} */ gl, /** @type {string} */ vsSource, /** @type {string} */ fsSource, /** @type {string} */ name) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource, name + '.vs');
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource, name + '.fs');
+  const program = /** @type {WebGLProgram} */ (gl.createProgram());
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  return { program, vs, fs };
+}
+
+/**
+ * Start linking a program that createProgram() with the same sources will ask for soon, without waiting for it.
+ * Several of these in a row link in parallel (Direct3D 11 takes seconds per large shader: one after another is 25+ s).
+ * @param {WebGL2RenderingContext} gl @param {string} vsSource @param {string} fsSource @param {string} [name]
+ */
+export function warmProgram(gl, vsSource, fsSource, name = 'program') {
+  let m = WARM.get(gl);
+  if (!m) WARM.set(gl, m = new Map);
+  const key = vsSource + '\0' + fsSource;
+  if (!m.has(key)) m.set(key, startLink(gl, vsSource, fsSource, name));
+}
+
 /**
  * Compile + link a program. Throws with annotated source on error.
  * Uniforms are introspected so `set({u_name: value})` picks the right gl.uniform* call.
@@ -154,12 +180,10 @@ void main() {
  * @returns {Program}
  */
 export function createProgram(gl, vsSource, fsSource, name = 'program') {
-  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource, name + '.vs');
-  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource, name + '.fs');
-  const program = /** @type {WebGLProgram} */ (gl.createProgram());
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.linkProgram(program);
+  const warm = WARM.get(gl), key = vsSource + '\0' + fsSource;
+  const started = warm && warm.get(key);
+  if (started) warm.delete(key);
+  const { program, vs, fs } = started || startLink(gl, vsSource, fsSource, name);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const log = gl.getProgramInfoLog(program);
     gl.deleteProgram(program);

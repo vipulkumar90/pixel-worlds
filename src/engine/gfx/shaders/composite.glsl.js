@@ -493,6 +493,10 @@ float areaBand(float z, float zb) {
 // is buffer px q beyond the play layers' own extent (the world's end)? What shows there is not behind an edge.
 bool rimBeyond(ivec2 q) { return q.x < u_rimExt.x || q.y < u_rimExt.y || q.x > u_rimExt.z || q.y > u_rimExt.w; }
 
+// ---- the rim (env.rim) is compiled only when RIM is defined. pixel-worlds: Windows Chrome's default Direct3D 11
+// backend overflows its compiler stack on this shader WITH the rim code (link fails, empty log, the world never
+// starts), and no world uses env.rim. To use it: put '#define RIM' after the #version line of COMPOSITE_FS.
+#ifdef RIM
 // ---- the rim as a LIT PLANE (rim.plane; see the header)
 #define RIM_T 24
 // is buffer px q OPEN to a rim receiver: a background layer or the sky (fgAll: anything behind the foreground)?
@@ -583,6 +587,10 @@ vec3 rimLight(ivec2 px, float z) {
   }
   return vec3(0.0);
 }
+
+#else
+vec3 rimLight(ivec2 px, float z) { return vec3(0.0); }
+#endif
 
 // The rim on its receiver: c + rim × albedo, of which the share rim.solid is the light's own colour whatever the
 // albedo; then held under the bloom threshold (u_rimK.w > 0), unless the px was over it before the rim.

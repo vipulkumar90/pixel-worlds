@@ -66,7 +66,7 @@
 //   emitter (ring means, d >= 6 px): high 1.5-2.8 % mean / 5-10 % max for 1-5 px emitters and
 //   solid ones; med 1-3 % for 1-3 px emitters, 6 % (5 px) and 17 % (small SOLID emitters).
 
-import { createProgram, createTarget, createTexture, drawFullscreen, FULLSCREEN_VS, hdrFormat } from '../gl.js';
+import { createProgram, warmProgram, createTarget, createTexture, drawFullscreen, FULLSCREEN_VS, hdrFormat } from '../gl.js';
 import * as G from './gi-glsl.js';
 
 const UNITS = {
@@ -269,6 +269,14 @@ export function createGIPass(gl, caps, size, opts = {}) {
     const isB = (/** @type {number} */ c) => c >= fixFrom || c < fixBelow;
     const B = (/** @type {number} */ c) => def.L0 * (Math.pow(4, c + 1) - 1) / 3;
     const ovOf = (/** @type {number} */ c) => def.overlap * spOf(c + 1);
+    // start every cascade program's link first so the driver builds them in parallel (program() below then finds them done)
+    for (let c = 0; c < def.n; c++) {
+      const top = c === def.n - 1, dir = c <= 1 && isFloat, udir = c === 0 && isFloat && def.n > 1, bfix = isB(c) && !top;
+      const key = 'casc' + (top ? 'T' : '') + (dir ? 'D' : '') + (udir ? 'U' : '') + (bfix ? 'B' : '');
+      if (programs[key + (c === 0 ? '0' : '')]) continue;
+      const defs = (top ? '#define TOP\n' : '') + (c === 0 ? '#define C0\n' : '') + (dir ? '#define DIR\n' : '') + (udir ? '#define UDIR\n' : '') + (bfix ? '#define BFIX\n' : '');
+      warmProgram(gl, FULLSCREEN_VS, head + defs + G.CASCADE_FS, 'gi.' + key + (c === 0 ? '0' : ''));
+    }
     const casc = [];
     for (let c = 0; c < def.n; c++) {
       const s = spOf(c), T = 1 << c, top = c === def.n - 1;

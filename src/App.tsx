@@ -99,7 +99,7 @@ export default function App() {
   return (
     <>
       <WorldHost world={world} opts={{ hour, weather: effWeather, quality }} lang={lang} onReady={onReady} />
-      {readyId !== world.id && <div className="boot" role="status">{t(lang, 'loading')} {title}…</div>}
+      {readyId !== world.id && <div className="boot" role="status"><span>{t(lang, 'loading')} {title}…</span><small className="boot-slow">{t(lang, 'slowload')}</small></div>}
       {paused && reduceMotion() && <p className="note" role="status">{t(lang, 'reduced')}</p>}
       <p className="rotate" aria-hidden="true">{t(lang, 'rotate')}</p>
       <button className="hudtoggle" onClick={() => setHud((v) => !v)} aria-label={t(lang, 'controls')} aria-pressed={hud}>

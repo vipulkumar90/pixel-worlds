@@ -323,7 +323,7 @@ export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) 
     weather = /** @type {any} */ (w === 'rain' || w === 'snow' || w === 'mist' ? w : 'clear');
     WT.rain = weather === 'rain' ? 1 : 0; WT.snow = weather === 'snow' ? 1 : 0; WT.mist = weather === 'mist' ? 1 : 0;
   };
-  setW(opts.weather && opts.weather !== 'clear' ? opts.weather : (new URLSearchParams(location.search).get('weather') ?? opts.weather ?? 'clear'));
+  setW(opts.weather ?? 'clear');   // the shell owns ?weather= and validates it
   if (weather !== 'clear') for (const k of /** @type {const} */ (['rain', 'snow', 'mist'])) WX[k] = WT[k];
   const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
   app.renderer.setEnvironment(env);
@@ -378,6 +378,6 @@ export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) 
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); },
+    destroy() { app.stop(); app.renderer?.dispose?.(); },
   };
 }

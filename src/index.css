@@ -1,6 +1,6 @@
 :root { color-scheme: dark; font: 14px/1.4 system-ui, sans-serif; }
 html, body, #root { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
-.host, .host canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; outline: none;
+.host, .host canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block;
   image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
 .err { position: fixed; left: 12px; bottom: 12px; color: #f08a8a; font: 12px/1.4 monospace; white-space: pre-wrap; }
 .hud { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -29,3 +29,5 @@ html, body, #root { margin: 0; height: 100%; background: #000; overflow: hidden;
 .hint { max-width: 1100px; margin: 14px auto 0; opacity: .6; font-size: 13px; }
 .rotate { display: none; position: fixed; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 64px; margin: 0; color: #eadfcb; opacity: .75; font-size: 13px; }
 @media (orientation: portrait) and (max-width: 640px) { .rotate { display: block; } }
+.host canvas:focus-visible { outline: 2px solid #e8b86a; outline-offset: -4px; }
+@media (pointer: coarse) { .hud button, .hud select { min-height: 44px; min-width: 44px; } .hudtoggle { width: 44px; height: 44px; } }

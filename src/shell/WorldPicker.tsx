@@ -6,14 +6,23 @@ interface Props { worlds: WorldEntry[]; current: string; lang: Lang; onPick: (id
 
 export function WorldPicker({ worlds, current, lang, onPick, onClose }: Props) {
   const first = useRef<HTMLButtonElement>(null)
+  const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
     first.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose()
+      if (e.key !== 'Tab' || !root.current) return
+      const f = [...root.current.querySelectorAll<HTMLElement>('button')]
+      const [a, z] = [f[0], f[f.length - 1]]
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
+    }
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    return () => { removeEventListener('keydown', onKey); opener?.focus?.() }
   }, [onClose])
   return (
-    <div className="picker" role="dialog" aria-modal="true" aria-label={t(lang, 'worlds')}>
+    <div ref={root} className="picker" role="dialog" aria-modal="true" aria-label={t(lang, 'worlds')}>
       <div className="pickerhead">
         <h1>{t(lang, 'worlds')}</h1>
         <button onClick={onClose}>{t(lang, 'close')}</button>

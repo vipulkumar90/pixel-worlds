@@ -8,8 +8,16 @@ import type { Quality, Weather, WorldHandle } from './shared/types'
 const KEY = 'pw-settings'
 interface Saved { world?: string; hour?: number; weather?: Weather; quality?: Quality; lang?: Lang }
 const load = (): Saved => {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} }
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return v && typeof v === 'object' ? (v as Saved) : {}
+  } catch { return {} }
 }
+const hourOf = (v: unknown, fallback: number) => {
+  const n = typeof v === 'string' ? parseFloat(v) : v
+  return typeof n === 'number' && Number.isFinite(n) ? Math.min(24, Math.max(0, n)) : fallback
+}
+const QUALITIES: Quality[] = ['auto', 'high', 'med', 'low']
 const params = new URLSearchParams(location.search)
 
 export default function App() {
@@ -17,10 +25,10 @@ export default function App() {
   const [id, setId] = useState(worlds.find((w) => w.id === (params.get('world') ?? saved.world))?.id ?? worlds[0]?.id)
   const world = worlds.find((w) => w.id === id)
   const urlHour = params.get('hour')
-  const [hour, setHour] = useState(urlHour !== null ? +urlHour : (saved.hour ?? world?.defaultHour ?? 12))
-  const [weather, setWeather] = useState<Weather>((params.get('weather') as Weather | null) ?? saved.weather ?? 'clear')
-  const [quality, setQuality] = useState<Quality>(saved.quality ?? 'auto')
-  const [lang, setLang] = useState<Lang>(saved.lang ?? detectLang())
+  const [hour, setHour] = useState(hourOf(urlHour ?? saved.hour, world?.defaultHour ?? 12))
+  const [weather, setWeather] = useState<Weather>((params.get('weather') ?? saved.weather ?? 'clear') as Weather)
+  const [quality, setQuality] = useState<Quality>(QUALITIES.includes(saved.quality as Quality) ? (saved.quality as Quality) : 'auto')
+  const [lang, setLang] = useState<Lang>(saved.lang === 'en' || saved.lang === 'ja' ? saved.lang : detectLang())
   const [paused, setPaused] = useState(false)
   const [hud, setHud] = useState(true)
   const [picking, setPicking] = useState(params.get('world') === null && !saved.world)
@@ -29,12 +37,12 @@ export default function App() {
   const userPaused = useRef(false)
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality, lang }))
+    try { localStorage.setItem(KEY, JSON.stringify({ world: id, hour, weather, quality, lang })) } catch { /* private mode or full */ }
     handle.current?.setTime(hour)
-    handle.current?.setWeather(weather)
+    handle.current?.setWeather(world && (['clear', ...world.weather] as Weather[]).includes(weather) ? weather : 'clear')
     handle.current?.setQuality(quality)
     document.documentElement.lang = lang
-  }, [id, hour, weather, quality, lang])
+  }, [id, hour, weather, quality, lang, world])
 
   const onReady = useCallback((h: WorldHandle, worldId: string) => {
     handle.current = h
@@ -53,6 +61,7 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
       if (e.key === 'h') setHud((v) => !v)
       if (e.key === 'f') fullscreen()
@@ -70,15 +79,17 @@ export default function App() {
     }
   }, [])
 
-  if (!world) return <p className="err">No worlds found in src/worlds.</p>
+  if (!world) return <p className="err">{t(lang, 'noworlds')}</p>
   const hh = String(Math.floor(hour)).padStart(2, '0')
   const mm = String(Math.round((hour % 1) * 60) % 60).padStart(2, '0')
   const weathers = ['clear', ...world.weather] as Weather[]
+  // a stale or hand-typed weather the world does not offer falls back to clear
+  const effWeather: Weather = weathers.includes(weather) ? weather : 'clear'
   const title = worldTitle(lang, world.id, world.title)
 
   return (
     <>
-      <WorldHost world={world} opts={{ hour, weather, quality }} onReady={onReady} />
+      <WorldHost world={world} opts={{ hour, weather: effWeather, quality }} lang={lang} onReady={onReady} />
       {readyId !== world.id && <div className="boot" role="status">{t(lang, 'loading')} {title}…</div>}
       <p className="rotate" aria-hidden="true">{t(lang, 'rotate')}</p>
       <button className="hudtoggle" onClick={() => setHud((v) => !v)} aria-label={t(lang, 'controls')} aria-pressed={hud}>
@@ -94,7 +105,7 @@ export default function App() {
           </label>
           <div className="chips" role="radiogroup" aria-label={t(lang, 'weather')}>
             {weathers.map((w) => (
-              <button key={w} role="radio" aria-checked={weather === w} onClick={() => setWeather(w)}>{t(lang, w)}</button>
+              <button key={w} role="radio" aria-checked={effWeather === w} onClick={() => setWeather(w)}>{t(lang, w)}</button>
             ))}
           </div>
           <select value={quality} onChange={(e) => setQuality(e.target.value as Quality)} aria-label={t(lang, 'quality')}>

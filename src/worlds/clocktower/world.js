@@ -451,14 +451,14 @@ export async function mount(canvas, opts = {}) {
     /** @type {any} */ (state).skyU = skyKey(hour);
   };
   apply(opts.hour ?? 18);
-  state.weather = new URLSearchParams(globalThis.location?.search ?? '').get('weather') ?? opts.weather ?? 'clear';
+  state.weather = opts.weather ?? 'clear';   // the shell owns ?weather= and validates it
   const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
   app.renderer.setEnvironment(env);
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
   const px = /** @type {any} */ (globalThis).__px;
   if (px) { px.life = () => (M ? M.life.stats : null); px.lights = () => LAMPS; }
   // ---- arrow keys pan too (drag / swipe is read from the engine's pointer in step())
-  const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'ArrowLeft') CAM.vx = -300; else if (e.key === 'ArrowRight') CAM.vx = 300; };
+  const onKey = (/** @type {KeyboardEvent} */ e) => { if (/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(/** @type {any} */ (e.target)?.tagName)) return; if (e.key === 'ArrowLeft') CAM.vx = -300; else if (e.key === 'ArrowRight') CAM.vx = 300; };
   window.addEventListener('keydown', onKey);
   const camParam = Number(new URLSearchParams(globalThis.location?.search ?? '').get('cam'));
   CAM.x = clampCam(Number.isFinite(camParam) ? camParam : 0);   // ?cam=<px> starts the camera there (for testing)
@@ -470,6 +470,6 @@ export async function mount(canvas, opts = {}) {
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); window.removeEventListener('keydown', onKey); },
+    destroy() { app.stop(); app.renderer?.dispose?.(); window.removeEventListener('keydown', onKey); },
   };
 }

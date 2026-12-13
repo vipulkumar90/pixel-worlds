@@ -3,7 +3,7 @@ import { t, worldTitle } from './i18n'
 
 describe('i18n', () => {
   it('has the same keys in both languages', () => {
-    const keys = ['worlds', 'time', 'weather', 'quality', 'pause', 'play', 'full', 'loading', 'controls', 'close', 'language', 'clear', 'rain', 'snow', 'mist', 'auto', 'high', 'med', 'low', 'hint', 'rotate'] as const
+    const keys = ['worlds', 'time', 'weather', 'quality', 'pause', 'play', 'full', 'loading', 'controls', 'close', 'language', 'clear', 'rain', 'snow', 'mist', 'auto', 'high', 'med', 'low', 'hint', 'rotate', 'failed', 'noworlds'] as const
     for (const k of keys) {
       expect(t('en', k)).toBeTruthy()
       expect(t('ja', k)).toBeTruthy()

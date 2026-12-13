@@ -7,6 +7,8 @@ const dict = {
     clear: 'clear', rain: 'rain', snow: 'snow', mist: 'mist', auto: 'auto', high: 'high', med: 'med', low: 'low',
     hint: 'Drag to look around. Tap things to wake them up.',
     rotate: 'Rotate your phone for a bigger view',
+    failed: 'Could not start this world',
+    noworlds: 'No worlds found.',
   },
   ja: {
     worlds: 'ワールド', time: '時刻', weather: '天気', quality: '画質', pause: '一時停止', play: '再生',
@@ -14,6 +16,8 @@ const dict = {
     clear: '晴れ', rain: '雨', snow: '雪', mist: '霧', auto: '自動', high: '高', med: '中', low: '低',
     hint: 'ドラッグで見回し、タップで仕掛けが動きます。',
     rotate: '横向きにすると大きく見えます',
+    failed: 'このワールドを開始できません',
+    noworlds: 'ワールドが見つかりません。',
   },
 } as const
 

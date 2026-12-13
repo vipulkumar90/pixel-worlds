@@ -477,6 +477,6 @@ export async function mount(canvas, opts = {}) {
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); },
+    destroy() { app.stop(); app.renderer?.dispose?.(); },
   };
 }

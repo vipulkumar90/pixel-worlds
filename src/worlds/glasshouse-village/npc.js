@@ -5,12 +5,12 @@
 import { createBiped, createQuadruped, rampFrom, Z, stridePhase, loopBlink } from '../../engine/pixelcore.js';
 
 export const SKIN = rampFrom([0x4a2c1c, 0x8a5a3c, 0xc89068, 0xf0c8a0], 4);
-export const APRON = rampFrom([0x2a4a30, 0x4a7a48, 0x86b068, 0xc8dc9c], 4);
+export const APRON = rampFrom([0x1c3a24, 0x3a7a3c, 0x7ac060], 3);
 export const SHIRT = rampFrom([0x4a3a2c, 0x8a6a4c, 0xd0b48c, 0xf2e2c0], 4);
 export const TROUSER = rampFrom([0x2a2c3c, 0x4a4e66, 0x7a82a0], 3);
 export const HAIR = rampFrom([0x1a1210, 0x4a3022, 0x8a6038], 3);
 export const COATC = rampFrom([0x4a2030, 0x8a3a4c, 0xd0687a, 0xf09aa0], 4);
-export const TABBY = rampFrom([0x3a2414, 0x8a5226, 0xd48a3a, 0xf4d6a2], 4);
+export const TABBY = rampFrom([0x4a2c18, 0xb06a30, 0xf0a850, 0xfff0c8], 4);
 export const ALL_RAMPS = [SKIN, APRON, SHIRT, TROUSER, HAIR, COATC, TABBY];
 
 const smooth = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -35,14 +35,14 @@ function along(pts, u) {
  */
 export function createNpcs(deps) {
   const { ps, EM } = deps;
-  const garden = createBiped({ H: 40, head: 0.27, skin: SKIN, top: SHIRT, legs: TROUSER, hair: HAIR, over: APRON, overSpan: 0.5, belt: true, outline: 0x120c0a, name: 'gardener', z: Z.ACTOR, face: true });
-  const kid = createBiped({ H: 24, head: 0.34, skin: SKIN, top: COATC, legs: TROUSER, hair: HAIR, hairLen: 0.15, outline: 0x120c0a, name: 'child', z: Z.ACTOR, face: true });
-  const cat = createQuadruped({ L: 18, legs: 0.36, snout: 0.35, headSize: 0.22, tailLen: 0.55, ears: 'up', coat: TABBY, belly: TABBY, dark: TABBY, outline: 0x120c0a, name: 'cat', z: Z.ACTOR });
+  const garden = createBiped({ H: 44, head: 0.27, skin: SKIN, top: COATC, legs: TROUSER, hair: HAIR, over: SHIRT, overSpan: 0.5, belt: true, outline: 0xf0e0c0, name: 'gardener', z: Z.ACTOR, face: true });
+  const kid = createBiped({ H: 28, head: 0.34, skin: SKIN, top: APRON, legs: TROUSER, hair: HAIR, hairLen: 0.15, outline: 0xf0e0c0, name: 'child', z: Z.ACTOR, face: true });
+  const cat = createQuadruped({ L: 26, legs: 0.36, snout: 0.35, headSize: 0.22, tailLen: 0.55, ears: 'up', coat: TABBY, belly: TABBY, dark: TABBY, outline: 0xf0e0c0, name: 'cat', z: Z.ACTOR });
   // --- gardener: a 24 s round at the bed (feet y 296): water, step, prune, step back
   const G = { x: 150, y: 300, face: 1, phase: 0, mode: 'water', hold: 0, stream: 0 };
   const GX0 = 150, GX1 = 236;
   // --- child: ping-pong on the path spine (scene px), 50 s round with a rest at each end
-  const SPINE = [[672, 358], [590, 335], [474, 297], [462, 262], [512, 244]];
+  const SPINE = [[690, 318], [596, 310], [474, 288], [462, 262], [512, 246]];
   const K = { x: 672, y: 358, face: -1, phase: 0, moving: false, last: 0 };
   // --- cat
   const SPOTS = [[330, 278], [420, 330], [760, 262], [820, 340], [250, 330]];

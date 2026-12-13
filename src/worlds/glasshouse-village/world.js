@@ -26,7 +26,7 @@ const SKY_COLORS = [
   [...rampFrom([0x060914, 0x10173a, 0x2a3860], 8), 0x0c1230, 0x1c2848, 0x3a4c74, 0x5a6c94],
 ];
 const GRASSR = rampFrom([0x2c5a2a, 0x4a8a3a, 0x8ac050], 3), VINE = rampFrom([0x1c3a24, 0x3a7a3c, 0x7ac060], 3);
-const AIRC = { rain: [0xb8c8dc, 0xdce6f0], snow: [0xffffff, 0xdce6f0, 0xb8c8dc], mist: [0xdce6f0, 0xb8c8dc, 0x9aa8c8],
+const AIRC = { rain: [0xb8c8dc, 0xdce6f0], snow: [0xffffff, 0xdce6f0, 0xb8c8dc], mist: [0xdce6f0, 0xb8c8dc],
   smoke: [0xe0d4c4, 0xa89c98, 0x78706c], petal: [0xf07a96, 0xf6d060, 0xb890e8], fly: [0xd8ff7a, 0xfff6a0], pollen: [0xfff0b0, 0xffe090],
   bird: [0x2a2630, 0x5a5060, 0xd0705a], drop: [0x8cc8e8, 0xd0f0ff] };
 const EXTRA = [...GRASSR, ...VINE, ...Object.values(AIRC).flat(), ...ALL_RAMPS.flat()];
@@ -42,7 +42,7 @@ const skyStage = { name: 'sky keys', paint(/** @type {any} */ ctx) {
   const plate = (/** @type {number} */ gy, /** @type {number} */ cover) => {
     const P = new Plate(pb.w, pb.h);
     skyGradient(P, 0, 0, pb.w, pb.h, idx, { seam: 5, warp: 6, curve: 1.2, seed: B.seed, glow: { x: pb.w * 0.3, y: gy, r: pb.w * 0.4, ry: pb.h * 0.45, steps: 3, toward: 'end' } });
-    cloudField(P, { top: pb.h * 0.1, bottom: pb.h * 0.5, tones: { shade: 9, body: 10, lit: 11, rim: 12 }, seed: B.seed + 3, cover, cell: [pb.w * 0.22, pb.h * 0.06], light: [-1, -0.4] });
+    cloudField(P, { top: pb.h * 0.02, bottom: pb.h * 0.62, tones: { shade: 9, body: 10, lit: 11, rim: 12 }, seed: B.seed + 3, cover: cover + 0.2, cell: [pb.w * 0.18, pb.h * 0.07], light: [-1, -0.4] });
     return P;
   };
   const A = plate(pb.h * 0.62, 0.42), D = plate(pb.h * 0.7, 0.5), N = plate(pb.h * 0.8, 0.28);
@@ -79,15 +79,15 @@ let skyU = 0, nightK = 0;
 const WX = { rain: 0, snow: 0, mist: 0 }, WT = { rain: 0, snow: 0, mist: 0 };
 /** @type {'clear'|'rain'|'snow'|'mist'} */ let weather = 'clear';
 const FLY = Array.from({ length: 16 }, (_, i) => ({ x: 120 + hash2(i, 1, 7) * (SCENE_W - 240), y: 236 + hash2(i, 2, 7) * 100, ax: 14 + hash2(i, 3, 7) * 30, ay: 6 + hash2(i, 4, 7) * 14, f: 0.2 + hash2(i, 5, 7) * 0.4, p: hash2(i, 6, 7) * 6.28 }));
-const POL = Array.from({ length: 34 }, (_, i) => ({ x: hash2(i, 11, 9) * SCENE_W, y: 120 + hash2(i, 12, 9) * 200, s: 3 + hash2(i, 13, 9) * 6, p: hash2(i, 14, 9) * 6.28 }));
-const STARS = Array.from({ length: 46 }, (_, i) => ({ x: hash2(i, 21, 5), y: hash2(i, 22, 5) * 0.55, v: hash2(i, 23, 5) }));
+const POL = Array.from({ length: 18 }, (_, i) => ({ x: hash2(i, 11, 9) * SCENE_W, y: 120 + hash2(i, 12, 9) * 200, s: 3 + hash2(i, 13, 9) * 6, p: hash2(i, 14, 9) * 6.28 }));
+const STARS = Array.from({ length: 24 }, (_, i) => ({ x: hash2(i, 21, 5), y: hash2(i, 22, 5) * 0.55, v: hash2(i, 23, 5) }));
 const CAM = { x: B.first[0], y: 0, vx: 0 };
 const PAN = { min: 0, max: Math.max(0, SCENE_W - W) };
 const snowCaps = /** @type {number[][]} */ ([]);
 // snow lines (scene px): [x0, y0, x1, y1] along roofs, eaves and tops
 const CAP_LINES = [
   [0, 0.47, 0.16, 0.30], [0.16, 0.30, 0.32, 0.47], [1.30, 0.45, 1.47, 0.27], [1.47, 0.27, 1.64, 0.45], [1.62, 0.51, 1.74, 0.38], [1.74, 0.38, 1.86, 0.51],
-  [0.24, 0.295, 1.0, 0.295], [0.24, 0.31, 0.52, 0.17], [1.0, 0.31, 0.72, 0.17], [0.04, 0.46, 0.28, 0.46], [1.34, 0.44, 1.60, 0.44], [1.36, 0.66, 1.80, 0.66], [0.26, 0.56, 0.98, 0.56],
+  [0.245, 0.295, 0.808, 0.295], [0.245, 0.31, 0.452, 0.17], [0.808, 0.31, 0.601, 0.17], [0.04, 0.46, 0.28, 0.46], [1.34, 0.44, 1.60, 0.44], [1.36, 0.66, 1.80, 0.66], [0.26, 0.56, 0.793, 0.56],
 ].map((l) => [l[0] * U, l[1] * H, l[2] * U, l[3] * H]);
 for (let i = 0; i < 130; i++) snowCaps.push([hash2(i, 31, 3) * SCENE_W, GROUND_Y0 + 8 + hash2(i, 32, 3) * (H - GROUND_Y0 - 14), Math.round(8 + hash2(i, 33, 3) * 18), Math.round(2 + hash2(i, 34, 3) * 3)]);
 const PUDDLES = [[544, 288, 70, 11], [397, 310, 86, 12], [768, 324, 100, 12], [192, 313, 70, 10]];
@@ -95,19 +95,19 @@ const PUDDLES = [[544, 288, 70, 11], [397, 310, 86, 12], [768, 324, 100, 12], [1
 /** @param {any} baked @param {any} events @param {any} ps @param {Record<string, number>} EM */
 function createMovers(baked, events, ps, EM) {
   const wind = createWind({ x: S.len(10), gust: S.len(16), seed: B.seed });
-  const rects = [[0.34 * U, 0.16 * H, 0.78 * U, 0.01 * H], [0.58 * U, 0.04 * H, 0.28 * U, 0.01 * H], [0, 0.30 * H, 0.32 * U, 0.01 * H], [1.30 * U, 0.27 * H, 0.34 * U, 0.01 * H]];
+  const rects = [[0.245 * U, 0.17 * H, 0.563 * U, 0.01 * H], [0.423 * U, 0.04 * H, 0.207 * U, 0.01 * H], [0, 0.30 * H, 0.32 * U, 0.01 * H], [1.30 * U, 0.27 * H, 0.34 * U, 0.01 * H]];
   const col = createCollider({ rects });
   const life = createLife({ wind, particles: ps, events, collider: col, emit: EM, view: [W, H], seed: B.seed, layers: B.stack });
   const air = life.add(createField('wind', { amp: S.len(3) }));
   for (const m of B.motion) {
     const layer = baked.buffers[m.layer], plane = B.stack.planes.find((p) => p.name === m.layer), [x, y, w, h] = m.box;
     if (!layer || m.op !== 'warp') continue;
-    life.add(createWarp({ layer, name: m.layer, ...(plane ? { plane } : {}), x, y, w, h, field: air, pin: 'bottom', amp: m.amp }));
+    life.add(createWarp({ layer, name: m.layer, ...(plane ? { plane } : {}), x, y, w, h, field: air, pin: 'bottom', amp: m.layer === B.layerOf.play ? m.amp * 2.4 : m.amp }));
   }
   // grass and flowers on the front lawn lip and round the bed; vines and pots under the glass; ivy on the eaves
-  for (const [x, y, w] of [[30, 292, 140], [180, 292, 80], [700, 352, 100], [820, 352, 100], [1020, 332, 100], [240, 345, 120]]) life.add(createBlades({ x, y, w, colors: GRASSR, preset: 'grass', count: 34 }));
-  for (const [x, y, w, len] of [[225, 108, 120, 22], [380, 108, 80, 18], [500, 108, 90, 26], [610, 112, 110, 20], [18, 168, 90, 24], [950, 160, 70, 24]]) life.add(createStrands({ x, y, w, len, colors: VINE, preset: 'vine' }));
-  for (const [x, y] of [[0.475 * U, 0.355 * H], [0.985 * U, 0.355 * H]]) life.add(createStrands({ x, y, w: 16, len: 26, colors: VINE, preset: 'vine' }));
+  for (const [x, y, w] of [[30, 292, 140], [180, 292, 80], [700, 352, 100], [820, 352, 100], [1020, 332, 100], [240, 345, 120]]) life.add(createBlades({ x, y, w, colors: GRASSR, preset: 'grass', count: 10 }));
+  for (const [x, y, w, len] of [[172, 108, 110, 22], [290, 108, 90, 18], [390, 108, 100, 26], [18, 168, 90, 24], [950, 160, 70, 24]]) life.add(createStrands({ x, y, w, len, colors: VINE, preset: 'vine' }));
+  for (const [x, y] of [[0.337 * U, 0.355 * H], [0.704 * U, 0.355 * H]]) life.add(createStrands({ x, y, w: 16, len: 26, colors: VINE, preset: 'vine' }));
   // chimney smoke
   life.add(createPuffs({ x: 0.24 * U, y: 0.22 * H, preset: 'smoke', colors: AIRC.smoke, len: 70 }));
   life.add(createPuffs({ x: 1.54 * U, y: 0.20 * H, preset: 'smoke', colors: AIRC.smoke, len: 70 }));
@@ -117,15 +117,15 @@ function createMovers(baked, events, ps, EM) {
   // butterflies over the bed
   life.add(createCritters({ x: 0.2 * U, y: 0.66 * H, count: 3, spacing: 26, preset: 'insects', colors: AIRC.petal }));
   // weather kits: levels are faded by setLevel; mist wisps are added while it is misty
-  const rain = life.add(createWeather(ps, { kind: 'rain', density: 2.6, colors: AIRC.rain, splash: true, view: [W, H] }));
+  const rain = life.add(createWeather(ps, { kind: 'rain', density: 2.6, colors: AIRC.rain, alpha: 0.9, splash: true, view: [W, H] }));
   const snow = life.add(createWeather(ps, { kind: 'snow', density: 2.8, colors: AIRC.snow, view: [W, H] }));
   rain.setLevel(0); snow.setLevel(0);
   /** @type {any[]} */ const mist = [];
   bridgeLife(events, life, {
     splash: { burst: ['drop', 16, -90, 70], disturb: [24, 90] },
-    petals: { burst: ['petal', 18, -90, 150], disturb: [30, 140], puff: [26, 30] },
+    petals: { burst: ['petal', 46, -90, 160], disturb: [30, 140], puff: [26, 30] },
   });
-  return { life, wind, rain, snow, mist, ps, col };
+  return { life, wind, rain, snow, mist, sky: /** @type {any[]} */ ([]), ps, col };
 }
 
 const scene = (/** @type {any} */ app) => {
@@ -134,7 +134,7 @@ const scene = (/** @type {any} */ app) => {
   const ps = createParticles({ capacity: 1200, seed: B.seed });
   const EM = defineEmitters(ps, {
     drop: { preset: 'spray', colors: AIRC.drop },
-    petal: { preset: 'petals', colors: AIRC.petal },
+    petal: { preset: 'petals', colors: AIRC.petal, size: [3, 2] },
     splash: { preset: 'splash', colors: AIRC.rain },
   });
   const npcs = createNpcs({ ps, EM, S });
@@ -162,6 +162,9 @@ const scene = (/** @type {any} */ app) => {
       // mist wisps come and go
       if (WT.mist > 0.5 && !M.mist.length) for (const [y, h, sp, sz] of [[0.52, 0.18, 4, 1], [0.66, 0.22, -6, 1.3], [0.82, 0.2, 8, 1.5]])
         M.mist.push(M.life.add(createCloudDrift({ x: 0, y: y * H, w: SCENE_W, h: h * H, count: 9, speed: sp, kind: 'puff', size: [26 * sz, 60 * sz], colors: AIRC.mist, z: y > 0.7 ? Z.FRONT + 0.02 : Z.PROP })));
+      const skyPl = B.stack.planes.find((p) => p.name === 'sky');
+      if (nightK < 0.5 && !M.sky.length && skyPl) M.sky.push(M.life.add(createCloudDrift({ x: 0, y: 30, w: B.layerBox.sky[0], h: 120, count: 5, speed: 2.5, kind: 'wisp', colors: AIRC.mist, plane: skyPl })));
+      if (nightK >= 0.5 && M.sky.length) { for (const k of M.sky) M.life.remove(k); M.sky.length = 0; }
       if (WT.mist < 0.5 && WX.mist < 0.05 && M.mist.length) { for (const k of M.mist) M.life.remove(k); M.mist.length = 0; }
       applyEnv();
       npcs.update(dt, t);
@@ -181,6 +184,7 @@ const scene = (/** @type {any} */ app) => {
       M.ps.drawInto?.(r.batch, r.fx);
       M.life.drawFx(r.fx);
       drawPuddles(r);
+      drawBeams(r, day);
       drawAir(r, day);
       M.life.lights(r);
       // lights: the lanterns, the windows, the child's lantern; nearest the view first, 11 at most
@@ -207,7 +211,7 @@ const scene = (/** @type {any} */ app) => {
     }
     if (nightK > 0.3) {
       const a = nightK * (1 - Math.min(1, WX.rain + WX.snow + WX.mist));
-      for (const s of STARS) if (s.v < a) r.fx.point(ox + s.x * W * 1.15, s.y * H, 1, 0xdce6ff, 0.5 + 0.5 * s.v);
+      for (const s of STARS) if (s.v < a) r.fx.point(ox + s.x * W * 1.15, s.y * H, 2, 0xdce6ff, 0.5 + 0.5 * s.v);
       r.fx.glow(ox + 460, 74, 50, 0xb8c8ff, 0.35 * a, 2);
       r.fx.circle(ox + 460, 74, 9, 0xeef2ff, a);
     }
@@ -215,6 +219,22 @@ const scene = (/** @type {any} */ app) => {
   }
 
   /** pollen by day, fireflies from dusk, mist veil */
+  /** sun shafts through the glass roof: additive light strips, cut by the transoms; they fade with the day and weather */
+  function drawBeams(/** @type {any} */ r, /** @type {number} */ day) {
+    const k = day * (1 - Math.min(1, WX.rain + WX.mist * 0.8 + WX.snow * 0.5)) * (nightK < 0.6 ? 1 : 0);
+    if (k < 0.05) return;
+    r.fx.style({ z: Z.PROP - 0.02, lit: false, blend: 'add', gain: 1 });
+    const g0 = 0.30 * H, tr = [0.31, 0.36, 0.425, 0.49, 0.555].map((v) => v * H);
+    for (let i = 0; i < 4; i++) {
+      const x0 = 0.28 * U + i * 0.115 * U + Math.sin(t * 0.07 + i) * 3, wdt = 20 + (i % 2) * 8, sl = 34;
+      for (let j = 0; j < 4; j++) {
+        const ya = tr[j] + 2, yb = tr[j + 1] - 1, xa = x0 + sl * (ya - g0) / (0.25 * H), xb = x0 + sl * (yb - g0) / (0.25 * H);
+        r.fx.quad(xa, ya, xa + wdt, ya, xb + wdt, yb, xb, yb, 0xfff0b8, 0.22 * k);
+      }
+    }
+    r.fx.style({ z: 0, blend: 'alpha' });
+  }
+
   function drawAir(/** @type {any} */ r, /** @type {number} */ day) {
     const calm = 1 - Math.min(1, WX.rain + WX.snow);
     r.fx.style({ z: 0, lit: false, blend: 'add', air: true, gain: 1.3 });
@@ -223,7 +243,7 @@ const scene = (/** @type {any} */ app) => {
       for (const p of POL) {
         const x = (p.x + t * (7 + p.s * 1.5) * wk + Math.sin(t * 0.7 + p.p) * 10) % SCENE_W, y = p.y + Math.sin(t * 0.5 + p.p * 2) * 12;
         if (x < CAM.x - 8 || x > CAM.x + W + 8) continue;
-        r.fx.point(x, y, p.s > 6 ? 2 : 1, AIRC.pollen[p.s > 5 ? 1 : 0], 0.65 * day * calm);
+        r.fx.point(x, y, 2, AIRC.pollen[p.s > 5 ? 1 : 0], 0.65 * day * calm);
       }
     }
     if (nightK > 0.25 && calm > 0.3) {
@@ -231,7 +251,7 @@ const scene = (/** @type {any} */ app) => {
         const x = f.x + Math.sin(t * f.f + f.p) * f.ax, y = f.y + Math.cos(t * f.f * 1.3 + f.p) * f.ay, b = Math.max(0, Math.sin(t * 1.6 + f.p * 3));
         if (x < CAM.x - 20 || x > CAM.x + W + 20) continue;
         r.fx.glow(x, y, 7, 0xd8ff7a, 0.45 * b * nightK, 2);
-        r.fx.point(x, y, 1, AIRC.fly[1], b * nightK);
+        r.fx.point(x, y, 2, AIRC.fly[1], b * nightK);
       }
     }
     if (WX.mist > 0.02) {
@@ -276,6 +296,10 @@ const scene = (/** @type {any} */ app) => {
 // ---- env: day/night blend, then the weather's multipliers
 const day = ENV;
 const night = nightEnv(day);
+{ // the plane fog colours (nested under fog.layers) are not tinted by nightEnv: pull them to night too
+  const fl = /** @type {any} */ (night).fog?.layers;
+  if (fl) for (const k of Object.keys(fl)) if (Array.isArray(fl[k].color)) fl[k].color = fl[k].color.map((/** @type {number} */ c, /** @type {number} */ i) => c * [0.16, 0.22, 0.42][i]);
+}
 const env = blendEnv({}, day, night, 0);
 /** @type {any} */ let ENV_PATCH = null;
 function applyEnv() {
@@ -299,7 +323,7 @@ export async function mount(/** @type {HTMLCanvasElement} */ canvas, opts = {}) 
     weather = /** @type {any} */ (w === 'rain' || w === 'snow' || w === 'mist' ? w : 'clear');
     WT.rain = weather === 'rain' ? 1 : 0; WT.snow = weather === 'snow' ? 1 : 0; WT.mist = weather === 'mist' ? 1 : 0;
   };
-  setW(new URLSearchParams(location.search).get('weather') ?? opts.weather ?? 'clear');
+  setW(opts.weather && opts.weather !== 'clear' ? opts.weather : (new URLSearchParams(location.search).get('weather') ?? opts.weather ?? 'clear'));
   if (weather !== 'clear') for (const k of /** @type {const} */ (['rain', 'snow', 'mist'])) WX[k] = WT[k];
   const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
   app.renderer.setEnvironment(env);

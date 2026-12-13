@@ -3298,8 +3298,8 @@
     "ramp": "r11",
     "body": 2,
     "light": {
-     "reflect": 0.3,
-     "gloss": 0.6
+     "reflect": 0.2,
+     "gloss": 0.15
     },
     "cast": "form"
    },

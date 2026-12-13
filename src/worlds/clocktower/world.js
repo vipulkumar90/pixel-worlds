@@ -10,6 +10,7 @@ import {
   createBiped, stridePhase, shapeOf, formOf, materialOf, paintSurface, createParticles, defineEmitters, createAmbience, veilTones,
   createCollider, createToneClock, Plate, skyGradient, makeStyle, loopBlink, loopSway,
 } from '../../engine/pixelcore.js';
+import { createClockSound } from './sound.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
 const [W, H] = plan.size, S = setFrame(W, H);
@@ -122,7 +123,9 @@ const BIRD = [
 ];
 const birdX = (/** @type {{ x: number, pl: string }} */ b) => b.x - Math.floor(CAM.x * PAR[b.pl]);   // where a perched bird is on screen
 /** startle every bird within r px of (x, y); each leaves a beat apart */
-function scatterBirds(x, y, r) { for (const b of BIRD) if (Math.hypot(birdX(b) - x, b.y - y) < r) b.t0 = state.t + hash(b.i) * 0.5; }   // x on screen
+/** @type {ReturnType<typeof createClockSound> | null} */ let snd = null;
+let seeking = false;   // fast-forward in time(): no sound
+function scatterBirds(x, y, r) { let n = 0; for (const b of BIRD) if (Math.hypot(birdX(b) - x, b.y - y) < r) { b.t0 = state.t + hash(b.i) * 0.5; n++; } if (n && !seeking) snd?.flap(); }   // x on screen
 const OUT = 1.6, BACK = 2;
 /** where a startled bird is: null = perched, else [x, y, flapping] (null pos = out of frame) @param {any} b @param {number} t */
 function birdFlight(b, t) {
@@ -226,6 +229,7 @@ const scene = (app) => {
   const step = (/** @type {number} */ dt) => {
     if (dt > 0) { state.tick++; state.t += dt; }
     const t = state.t;
+    snd?.step(dt, t, state.spin, state.weather, seeking);
     // gears: steady turn, sped up by the lever
     const mul = 1 + 5 * state.spin;
     for (const g of M.turns) {
@@ -277,7 +281,7 @@ const scene = (app) => {
   /** a tap at view px (x, y): hotspots sit on their own layer, so each is compared in screen px */
   function tap(/** @type {number} */ x, /** @type {number} */ y) {
     const bx = 230 - Math.floor(CAM.x * PAR.gearsf);   // the bell, on the gearsf layer
-    if (Math.abs(x - bx) < 32 && y > 70 && y < 130) { state.bell = 1; scatterBirds(bx, 90, 160); return; }
+    if (Math.abs(x - bx) < 32 && y > 70 && y < 130) { state.bell = 1; snd?.bell(1); scatterBirds(bx, 90, 160); return; }
     if (x + CAM.x > 296 && x + CAM.x < 336 && y > 250 && y < 308) { state.lever = 1; state.spin = 1; return; }   // the lever, on the play layer
     for (let i = 0; i < SOFT_FROM; i++) if (Math.hypot(x - (LAMP0X[i] - Math.floor(CAM.x * LAMPPAR[i])), y - LAMPS[i].y) < 14) { lampSet[i] = lampSet[i] > 0.5 ? 0 : 1; return; }
     for (const b of BIRD) if (b.k === 'p' && Math.hypot(x - birdX(b), y - (b.y - 6)) < 16) { scatterBirds(birdX(b), b.y, 80); return; }
@@ -377,7 +381,7 @@ const scene = (app) => {
     },
     update() { step(STEP); },
     /** @param {number} t */
-    time(t) { M.life.reset(); resetState(); setWeatherKits(); for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); step(0); },
+    time(t) { M.life.reset(); resetState(); setWeatherKits(); seeking = true; for (let i = 0, n = Math.round(t / STEP); i < n; i++) step(STEP); seeking = false; step(0); },
     /** @param {any} r */
     render(r) {
       CAM.x = r.camera.x;   // the page contract (and rigid.mjs) may override the camera
@@ -443,7 +447,11 @@ const scene = (app) => {
 export async function mount(canvas, opts = {}) {
   canvas.style.touchAction = 'none';   // a horizontal drag pans the scene, not the page
   let paused = false;
+  let lastHour = -1;
   const apply = (/** @type {number} */ hour) => {
+    const hr = Math.floor(hour);
+    if (lastHour >= 0 && hr !== lastHour) snd?.bell(Math.min(3, hr % 12 || 12), true);
+    lastHour = hr;
     state.hour = hour; state.night = hourToNight(hour);
     const d = Math.min(1, Math.max(0, (hour - 11) / 7));   // noon -> dusk
     blendEnv(tmp, noon, dusk, hour >= 11 && hour < 19 ? d : hour < 11 ? 0 : 1);
@@ -452,7 +460,10 @@ export async function mount(canvas, opts = {}) {
   };
   apply(opts.hour ?? 18);
   state.weather = opts.weather ?? 'clear';   // the shell owns ?weather= and validates it
-  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main' });
+  const app = await createApp({ canvas, width: W, height: H, seed: B.seed, rendererOptions: { depth: B.stack.depth }, scenes: { main: scene }, initial: 'main',
+    audio: { manifest: {}, storageKey: null } });   // synth only, nothing persisted
+  snd = createClockSound(app.audio);
+  app.audio?.setMuted(true);   // silent until the shell calls setMuted(false) from a gesture
   app.renderer.setEnvironment(env);
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
   const px = /** @type {any} */ (globalThis).__px;
@@ -470,6 +481,7 @@ export async function mount(canvas, opts = {}) {
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); app.renderer?.dispose?.(); window.removeEventListener('keydown', onKey); },
+    setMuted(muted) { snd?.on(!muted); },
+    destroy() { snd?.dispose(); snd = null; app.stop(); app.renderer?.dispose?.(); window.removeEventListener('keydown', onKey); },
   };
 }

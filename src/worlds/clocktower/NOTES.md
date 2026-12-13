@@ -48,3 +48,10 @@ tsc -b OK, lint 0 warnings, vitest 5/5, vite build OK. shot --strict 0/0/0/0 at 
 
 ## Requests to lead
 - None required. Optional: world.json weather list is ["rain","mist"]; shell passes opts.weather at mount, the world also honours ?weather=.
+
+## Audio (P3)
+- `sound.js` (procedural, pixelcore synth only, no files): room hum bed, gear machine bed whose gain follows `state.spin`, escapement tick/tock on each pendulum extreme (period 2.4 s), occasional gear creak while spun up, bell (3 partials via `audio.note('bell')`) on bell tap and on hour change (hour%12 strikes, max 3, rate-limited 2.5 s), pigeon wing flaps in `scatterBirds`, rain-on-window bed (rain), wind bed (mist).
+- Silent at mount (`audio.setMuted(true)`, `storageKey: null` so nothing persists). `setMuted(false)` sets the engine unmuted and calls `audio.unlock()` inside the call (user gesture); `setMuted(true)` stops beds (80 ms fade) then mutes master (about 20 ms glide) and nothing more is scheduled. `destroy()` stops beds and `audio.dispose()` closes the context. No sound while `time()` fast-forwards.
+- Measured with `__px.audio.render({seconds:14})`, bell + lever tapped (scripts in scratchpad): clear peak -8.0 / rms -20.7 dB; rain -4.6 / -18.4; mist -7.0 / -20.3; hour 12 (30 s) -8.0 / -21.9. No clipping.
+- Verified: shot --strict at 12/19/23 rain/mist/clear 0 errors; shell world switch clocktower -> glasshouse -> orbital 0 errors.
+- Not verified: real listening, real device, real browser autoplay policy (the engine also unlocks its context on the first pointer/key while muted, silent, master 0).

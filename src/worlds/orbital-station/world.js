@@ -5,7 +5,7 @@ import {
   createApp, setFrame, withUrlEnv, STEP, bakeScene, blockoutScene, buildPalette, registerPalette, hexToLinear, rampFrom,
   planShapeBox, blendEnv, shapeOf, formOf, materialOf, paintSurface, makeStyle, Z,
   createFigure, createBiped, contactShadow, createWind, createLife, createStrands, createBlades, createNet,
-  createRotor, createDrifter, createCloudDrift, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
+  createRotor, createDrifter, createToneClock, createEmitterSwitch, createReflection, createJet, createWeather, createParticles, defineEmitters, createCollider,
 } from '../../engine/pixelcore.js';
 import { nightEnv, hourToNight, lampLevel } from '../../shared/daynight';
 
@@ -49,7 +49,7 @@ const LIGHTS = B.lamps.map((l, i) => {
     const b = B.layerOf[s.plane] === l.layer && !s.figure && planShapeBox(s.shape), u = b && l.x / w - b[0], v = b && l.y / h - b[1];
     if (b && u >= 0 && u <= b[2] && v >= 0 && v <= b[3]) on[/light|opening/.test(s.role) ? 0 : 1]++;
   }
-  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 3 ? { soft: true, intensity: 0.22 } : {}) };
+  return { name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', ...(on[0] && on[1] ? { soft: true, intensity: 0.3 } : i < 3 ? { soft: true, intensity: 0.1 } : {}) };
 });
 const SCREEN_LAMPS = [0, 1, 2];     // console screens: they blink
 const baseI = LIGHTS.map((l) => l.intensity ?? 1);
@@ -62,7 +62,7 @@ const STARS = {
     pb.brush({ z, occ: 0, emis: 0, nx: 0, ny: 0 });
     let s = 12345;
     const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 100; i++) {
       const x = Math.floor(rnd() * pb.w), y = Math.floor(rnd() * pb.h * 0.7), c = [0xffffff, 0xbcd4ff, 0xffe8c0][i % 3];
       pb.rect(x, y, i % 11 === 0 ? 2 : 1, i % 11 === 0 ? 2 : 1, c);
     }
@@ -286,7 +286,7 @@ function scene(app) {
   /** far-plane movers drawn by hand in the far planes' own parallax (kits on a plane did not show): cloud wisps on the planet,
    *  station traffic with nav lights and the dish beacon on the truss */
   function drawFar(r) {
-    const cx = camera.x, T = r.time, zOf = (n) => B.stack.layers.find((l) => l.name === n).z, pz = 0.6, tz = 0.58;
+    const cx = camera.x, T = r.time, pz = 0.6, tz = 0.58;
     const stP = makeStyle({ z: pz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
     const stT = makeStyle({ z: tz, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat' });
     const stE = makeStyle({ z: tz - 0.004, occ: 0, emis: 140, emisGI: null, outline: null, shade: 'flat' });

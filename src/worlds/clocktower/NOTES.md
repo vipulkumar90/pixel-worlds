@@ -28,7 +28,17 @@ tsc -b OK, lint 0 warnings, vitest 5/5, vite build OK. shot --strict 0/0/0/0 at 
 - Rain: custom streaks drawn at z .96 so they show only through the arch hole (sky layer), plus drip emitters at the sill. Mist: fx.veilRect soft volumes with veilTones in the palette.
 - 4x crops judged: arch window rain, pigeons on the rail, keeper, night bats.
 - Perf (swiftshader software GL, 1280x720, so NOT representative): 337 ms/frame, 18 draw calls, 345 instances, 10 lights, heap 67 MB.
-- Not scrolling: rigid.mjs not applicable. A wider drag-camera scene was not built.
+- (superseded in round 3: the scene now scrolls, see below)
+
+## Round 3 (scrolling scene)
+- Scene is now 1152x360 (plan.scene), view 640x360. Pan by drag / swipe (engine pointer, read in step(): a press that moved over 5 px pans, one that did not is a tap), arrow keys, or `?cam=<px>` to start there. Opening view (camera 0) is the old composition (keeper, dial, bell).
+- Layers scroll at their own parallax (gearsf .75, gearsm .625, face .5, frame .375, back .19, fore 1.1). gen-plan.mjs authors every shape in px of ITS layer (layer width = 640 + 512 x parallax) and converts to fractions in add(); x === FULL (640.001) means "to the layer's right edge". Anything drawn per frame (hands, birds, lamps, beams) is placed with wl() = liveFromLayer; hotspots are hit-tested in screen px per layer. Pairs that must stay registered were moved onto one plane (wall arch and window bars on back, yoke and pendulum housing on gearsF, lever and lamp chain on play).
+- New in the second half: stair + landing with rail (pigeons on it), workbench with pegboard of tools, two hanging lanterns (one lit), second gear train (g9 .. g13), drive shaft, town window (arch hole in the back wall; the town - far and near roofs, a bell tower, lit windows - is painted into the sky plate in 3 keys, so it recolours with the hour), second banner and a drape (cloth warp), end pier, more bats.
+- Night dial: the key is now a silver moon (0.66, 0.74, 1) and the dial lamp turns cool at night, so the glass reads as one moonlit disc (the old blue blob came from a blue key against a warm lamp).
+- Rigid: `rigid.mjs --noair` PASSES at 8 and 64 px (light 0.00 %, changed under 7 %, nothing off layer). Window beams and mist are drawn with fx air:true (moving volumes), so the default run (every air mark counts) still fails on the beams: that is the documented trade for a swaying beam over a scrolling scene.
+- Warnings cleared: REPETITION (window pairs varied, plank joints), RULED EDGE (beams split into joined planks); lone-px back under 1 % (dither .005, wobble .04, wall without course ridges). STILL MASS on the frame plane is cut by a larger banner, a drape and swaying chains (4 % of its px move; an advisory).
+- Perf (software GL only, so not representative): 272 ms/frame at 1280x720, 17 draw calls, 340 instances, heap 88 MB; no real-GPU number.
+- Tested: tsc, lint, 5 tests, vite build; shot --strict at hours 12 / 19 / 23, rain and mist, camera 0 / 300 / 512; scripted drag and taps (bell, lever, pigeons) via --input.
 
 ## Shortfalls / unverified
 - Engine warns "more than 6 parallax layers" (8 layers, no scrolling: harmless).

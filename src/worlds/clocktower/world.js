@@ -72,7 +72,7 @@ const LAMPS = B.lamps.map((l, i) => {
 });
 const FACE_WARM = hexToLinear(0xff9a48), FACE_COOL = hexToLinear(0x8aa4ff);
 const LAMP0X = LAMPS.map((l) => l.x), LAMPPAR = LAMPS.map((l) => PAR[l.layer] ?? 1);   // layer px of each lamp and its layer's scroll
-let tapHook = (/** @type {number} */ _x, /** @type {number} */ _y) => {};
+/** @type {null | { x: number, y: number, cam: number, moved: boolean }} */ let drag = null;
 const lampOn = LAMPS.map(() => 1), lampSet = LAMPS.map(() => 1), baseI = LAMPS.map((l) => l.intensity ?? 1);
 
 // ---- time ---------------------------------------------------------------------------------------------------------
@@ -211,10 +211,12 @@ const scene = (app) => {
   let stride = 0, px0 = 110, py0 = 304;
   const hs = makeStyle({ z: 0.5, occ: 0, emis: 0, outline: null, shade: 'flat' });
 
+  let dripX = 0;
   const setWeatherKits = () => {
     if (!M) return;
     if (M.weather) { for (const e of M.weather) e.remove(); M.weather = null; }
-    if (state.weather === 'rain') M.weather = [M.ps.emitter(M.EM.drip, 50, 118), M.ps.emitter(M.EM.drip, 66, 118)];
+    dripX = wl(58, PAR.back);   // the sill of the arch window, on the back layer
+    if (state.weather === 'rain') M.weather = [M.ps.emitter(M.EM.drip, dripX - 8, 118), M.ps.emitter(M.EM.drip, dripX + 8, 118)];
   };
 
   weatherHook = setWeatherKits;
@@ -258,7 +260,15 @@ const scene = (app) => {
       l.x = wl(LAMP0X[i], LAMPPAR[i]);
       if (i === SOFT_FROM) l.color = FACE_WARM.map((c, k) => c + (FACE_COOL[k] - c) * state.night);   // the dial: warm lamp-lit, cool moon-lit at night   // a lamp on a far layer scrolls with it
     });
+    // pointer: drag / swipe pans the camera, a press that did not move is a tap on a hotspot
+    const p = app.input && app.input.pointer;
+    if (p) {
+      if (p.pressed && p.x >= 0) drag = { x: p.x, y: p.y, cam: CAM.x, moved: false };
+      if (drag && p.down) { const dx = p.x - drag.x; if (Math.abs(dx) > 5) drag.moved = true; if (drag.moved) CAM.x = clampCam(Math.round(drag.cam - dx)); }
+      if (p.released && drag) { if (!drag.moved) tap(drag.x, drag.y); drag = null; }
+    }
     CAM.x = clampCam(CAM.x + CAM.vx * dt); CAM.vx *= 0.9; if (Math.abs(CAM.vx) < 4) CAM.vx = 0;
+    if (state.weather === 'rain' && M.weather && Math.abs(wl(58, PAR.back) - dripX) > 1) setWeatherKits();   // the sill drips follow the window
   };
 
   /** a tap at view px (x, y): hotspots sit on their own layer, so each is compared in screen px */
@@ -269,7 +279,7 @@ const scene = (app) => {
     for (let i = 0; i < SOFT_FROM; i++) if (Math.hypot(x - (LAMP0X[i] - Math.floor(CAM.x * LAMPPAR[i])), y - LAMPS[i].y) < 14) { lampSet[i] = lampSet[i] > 0.5 ? 0 : 1; return; }
     for (const b of BIRD) if (b.k === 'p' && Math.hypot(x - birdX(b), y - (b.y - 6)) < 16) { scatterBirds(birdX(b), b.y, 80); return; }
   }
-  tapHook = tap;
+
 
   const drawBirds = (/** @type {any} */ r) => {
     const b = r.batch, t = state.t;
@@ -395,8 +405,8 @@ const scene = (app) => {
         for (const [w0, w1, a] of [[26, 74, 0.022], [18, 54, 0.022], [9, 32, 0.026]]) r.fx.band(wl(60, PAR.back), 64, CAM.x + 300 + Math.round(16 * Math.sin(state.t * 0.25)), 298, w0, w1 * 0.8, c, a * k); }
       if (state.weather === 'rain') {
         const t = state.t;
-        r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0.96, air: false });
-        for (let k = 0; k < 44; k++) { const ph = (t * 90 + k * 41) % 100, x = 38 + ((k * 19) % 46) - ph * 0.22, y = 26 + ph * 0.95; r.fx.rect(Math.round(x), Math.round(y), 1, 4, RAINC[k & 1], 0.7); }
+        r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0.96, air: true });
+        for (let k = 0; k < 44; k++) { const ph = (t * 90 + k * 41) % 100, x = 38 + ((k * 19) % 46) - ph * 0.22, y = 26 + ph * 0.95; r.fx.rect(Math.round(wl(x, PAR.back)), Math.round(y), 1, 4, RAINC[k & 1], 0.7); }
       }
       if (state.weather === 'mist') {
         r.fx.style({ blend: 'alpha', lit: true, gain: 1, z: 0, air: true });
@@ -410,7 +420,7 @@ const scene = (app) => {
       // stars and moon in the open window, at night
       if (state.night > 0.5) {
         r.fx.style({ blend: 'add', lit: false, gain: 1, z: 0.96 });
-        for (const [sx, sy, big] of /** @type {number[][]} */ ([[48, 40, 1], [70, 34, 0], [58, 66, 0], [74, 82, 1], [44, 96, 0], [66, 100, 0]])) r.fx.rect(sx, sy, 1, 1, 0xdde4ff, big ? 0.9 : 0.5);
+        for (const [sx, sy, big] of /** @type {number[][]} */ ([[48, 40, 1], [70, 34, 0], [58, 66, 0], [74, 82, 1], [44, 96, 0], [66, 100, 0]])) r.fx.rect(wl(sx, PAR.back), sy, 1, 1, 0xdde4ff, big ? 0.9 : 0.5);
       }
     },
     inspect: () => ({ warnings: [...B.warnings, ...(M ? M.life.warnings : [])], lamps: LAMPS.length, motion: B.motion.length, life: M ? { ...M.life.stats } : null }),
@@ -421,6 +431,7 @@ const scene = (app) => {
 
 /** World contract (src/shared/types.ts): mount(canvas, opts) -> handle. */
 export async function mount(canvas, opts = {}) {
+  canvas.style.touchAction = 'none';   // a horizontal drag pans the scene, not the page
   let paused = false;
   const apply = (/** @type {number} */ hour) => {
     state.hour = hour; state.night = hourToNight(hour);
@@ -436,22 +447,8 @@ export async function mount(canvas, opts = {}) {
   app.renderer.setAutoQuality?.(opts.quality !== 'high');
   const px = /** @type {any} */ (globalThis).__px;
   if (px) { px.life = () => (M ? M.life.stats : null); px.lights = () => LAMPS; }
-  // ---- input: drag / swipe / arrow keys pan the scene; a tap (no drag) is a hotspot
-  canvas.style.touchAction = 'none';
-  canvas.style.cursor = 'grab';
-  let down = /** @type {null | { x: number, y: number, cam: number, moved: boolean, id: number }} */ (null);
-  const toView = (/** @type {PointerEvent} */ e) => { const b = canvas.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * W, ((e.clientY - b.top) / b.height) * H]; };
-  const onDown = (/** @type {PointerEvent} */ e) => { const [x, y] = toView(e); down = { x, y, cam: CAM.x, moved: false, id: e.pointerId }; CAM.vx = 0; canvas.setPointerCapture?.(e.pointerId); };
-  const onMove = (/** @type {PointerEvent} */ e) => {
-    if (!down || e.pointerId !== down.id) return;
-    const dx = toView(e)[0] - down.x;
-    if (Math.abs(dx) > 5) down.moved = true;
-    if (down.moved) { CAM.x = clampCam(Math.round(down.cam - dx)); canvas.style.cursor = 'grabbing'; }
-  };
-  const onUp = (/** @type {PointerEvent} */ e) => { if (!down || e.pointerId !== down.id) return; const d = down; down = null; canvas.style.cursor = 'grab'; if (!d.moved) tapHook(d.x, d.y); };
+  // ---- arrow keys pan too (drag / swipe is read from the engine's pointer in step())
   const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'ArrowLeft') CAM.vx = -300; else if (e.key === 'ArrowRight') CAM.vx = 300; };
-  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', () => { down = null; });
   window.addEventListener('keydown', onKey);
   const camParam = Number(new URLSearchParams(globalThis.location?.search ?? '').get('cam'));
   CAM.x = clampCam(Number.isFinite(camParam) ? camParam : 0);   // ?cam=<px> starts the camera there (for testing)
@@ -463,6 +460,6 @@ export async function mount(canvas, opts = {}) {
     setQuality(q) { app.renderer.setAutoQuality?.(q === 'auto'); if (q !== 'auto') app.renderer.setQuality?.(q); },
     pause(on) { paused = on; px?.pause?.(on); },
     isPaused: () => paused,
-    destroy() { app.stop(); window.removeEventListener('keydown', onKey); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp); },
+    destroy() { app.stop(); window.removeEventListener('keydown', onKey); },
   };
 }

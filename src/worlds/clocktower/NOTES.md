@@ -22,6 +22,7 @@ tsc -b OK, lint 0 warnings, vitest 5/5, vite build OK. shot --strict 0/0/0/0 at 
 ## Round 2 (after coordinator review)
 - Keeper 46 px with light apron/hair/skin and navy legs: passes the lit check (reads-at-1x ok).
 - Pigeons (16 px) and bats (12 px) are drawn by the world itself (the engine critter kit is 8 px and ignores unit): perched pigeons peck, startled birds fly off and return; bats hang by day and fly at night.
+- Late fixes: gear rims had zero width (tooth height equalled rim width) so teeth floated; now rim >= tooth + 4. Wall = relief + course ridges + 22 px facets (clean bricks with light chips). Steam jet over the pipe run, a cat by the lamp, chains and a banner sway on the frame plane, state resets on remount.
 - Normals: brick wall = relief + facet, dial = concentric dome discs, gears plane pitch 80. Every plane now carries 81-96 % normals.
 - Bell plane merged into gearsF; pier, rafter, brace added to gearsF and pipe, cornice, plinth to gearsM: plane-shares ok (gearsF 8.2 %, gearsM 8.5 %).
 - Rain: custom streaks drawn at z .96 so they show only through the arch hole (sky layer), plus drip emitters at the sill. Mist: fx.veilRect soft volumes with veilTones in the palette.

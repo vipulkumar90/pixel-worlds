@@ -308,7 +308,7 @@
   {
    "id": "atmo",
    "plane": "planet",
-   "role": "accent",
+   "role": "mass",
    "shape": {
     "box": [
      -0.06018518518518518,
@@ -329,7 +329,6 @@
      "cell": 0.02,
      "kind": "streaks"
     },
-    "emis": 92,
     "cast": "none"
    },
    "tone": 1923728
